@@ -160,8 +160,8 @@ const experiences = [
     points: [
       "Developed a scalable PG Management application by designing a refined schema, ensuring high scalability.",
       "Built key features like authentication and PG booking, enhancing user experience and operational flexibility.",
-      "Integrated Razorpay for payment processing, increasing payment speed by 60%, and Hyperverge for photo ID verification, reducing verification time by 80%.",
-      "Implemented CRON jobs to automatically raise payment requests every month and manage complaints, saving PG owners 90% of their time and improving overall system efficiency."
+      "Developed a secure authentication system for a scalable PG Management app, implemented OTP login with JWT-based session management for seamless multi-device access. Ensured security and smooth onboarding, improving reliability.",
+      "Integrated Razorpay for payment processing, increasing payment speed by 60%, and Hyperverge for photo ID verification, reducing verification time by 80%."
     ],
   },
   {
@@ -171,10 +171,10 @@ const experiences = [
     iconBg: "#e1e1e3",
     date: "May 2024 - July 2024",
     points: [
-      "Developed an official cross-platform web application for the College Hostel Management System, serving a user base of 2,500 students across the campus.",
-      "Member in development team with React, Node.js, and Express.js.",
-      "Implemented features: Dynamic Hostel Room Booking, Outing Applications, Mess Feedback, Hostel Complaints, and Daily Attendance.",
+      "Collaborated in a 4-member team to launch the first official hostel website for NIT Andhra Pradesh, digitizing hostel operations for 2,500+ students.",
+      "Developed the admin dashboard for managing student applications, announcements, and complaints, enabling seamless and accurate record processing.",
       "Implemented user authentication and authorization for three different account types using JWT and cookies.",
+      "Implemented conflict-free application handling and atomic approval logic, reducing room allocation time by 90% compared to manual procedures during peak admissions.",
       "Using GitHub for version control and project management.",
     ],
   }
