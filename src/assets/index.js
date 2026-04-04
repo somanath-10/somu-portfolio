@@ -41,8 +41,10 @@ import nitap from './nitap.png';
 import thinkLogic from './ThinkLogic.jpg';
 import logo1 from './logo1.png'
 import image1 from './image1.png'
+import podChamber from "./podchamber.svg";
 
 export {
+  podChamber,
   image1,
   logo1,
   logo,

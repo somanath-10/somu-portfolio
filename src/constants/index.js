@@ -35,6 +35,7 @@ import {
   postman,
   bash,
   image1,
+  podChamber,
 } from "../assets";
 
 export const navLinks = [
@@ -181,8 +182,38 @@ const experiences = [
 ];
 
 const projects = [
+  {
+    name: "PodChamber",
+    description:
+      "A studio-grade remote podcast capture platform where hosts can create or join recording rooms, connect guests over WebRTC, upload session recordings to AWS S3 with multipart uploads, and retrieve them through secure download links.",
+    tags: [
+      {
+        name: "react",
+        color: "blue-text-gradient",
+      },
+      {
+        name: "typescript",
+        color: "green-text-gradient",
+      },
+      {
+        name: "webrtc",
+        color: "pink-text-gradient",
+      },
+      {
+        name: "socket.io",
+        color: "blue-text-gradient",
+      },
+      {
+        name: "aws-s3",
+        color: "green-text-gradient",
+      },
+    ],
+    image: podChamber,
+    live_link: "",
+    source_code_link: "https://github.com/somanath-10/Pod-Chamber",
+  },
 
-    {
+  {
     name: "Code Quest",
     description:
       "Architected and deployed a secure Q&A platform with Google and phone login, OTP-based auth flow, JWT sessions, and a password reset system with one-time daily usage limits and custom password generator logic.A scalable public interaction system with image/video uploads, likes, comments, and posting quotas that scalebased on the user’s friend graph",
