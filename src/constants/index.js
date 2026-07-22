@@ -36,6 +36,7 @@ import {
   bash,
   image1,
   podChamber,
+  deepdrishti,
 } from "../assets";
 
 export const navLinks = [
@@ -152,6 +153,19 @@ const technologies = [
 ];
 
 const experiences = [
+  {
+    title: "Software Engineer Intern",
+    company_name: "DeepDrishti.ai",
+    icon: deepdrishti,
+    iconBg: "#e1e1e3",
+    date: "2023 - 2024",
+    points: [
+      "Worked on developing and integrating AI-based computer vision solutions into scalable applications.",
+      "Collaborated with cross-functional teams to build intuitive user interfaces and robust backend APIs.",
+      "Optimized model inference times and improved overall system performance for real-time video analytics.",
+      "Participated in code reviews and agile development cycles to deliver high-quality software."
+    ],
+  },
   {
     title: "Full Stack App Developer Intern",
     company_name: " Think Logic Tech Solutions Private Limited",

@@ -131,8 +131,8 @@ const Contact = () => {
       >
         {socials.map((social) => {
           return (
-            <>
               <img
+                key={social.name}
                 title={social.name}
                 src={social.image}
                 alt=""
@@ -143,10 +143,8 @@ const Contact = () => {
                     window.open(social.link, "_blank");
                   }
                 }}
-
                 className="w-8 h-8 cursor-pointer transition-all duration-300 hover:scale-125"
               />
-            </>
           );
         })}
       </motion.div>

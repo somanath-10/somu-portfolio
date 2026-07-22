@@ -42,6 +42,7 @@ import thinkLogic from './ThinkLogic.jpg';
 import logo1 from './logo1.png'
 import image1 from './image1.png'
 import podChamber from "./podchamber.svg";
+import deepdrishti from "./deepdrishti.png";
 
 export {
   podChamber,
@@ -88,4 +89,5 @@ export {
   postman,
   bash,
   thinkLogic,
+  deepdrishti,
 };

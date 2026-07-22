@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 
 import { styles } from "../styles";
-import me1 from '../assets/me1.png';
+import me2 from '../assets/me2.jpeg';
 import Typed from 'typed.js';
 import { useEffect, useRef } from "react";
 
@@ -47,7 +47,7 @@ const Hero = () => {
           <div className='relative lg:w-[30%] w-full flex justify-center items-center h-full animate-Profile'>
             <div className="lg:w-[300px] lg:h-[300px] w-[260px] h-[260px] rounded-full overflow-hidden mx-auto z-0">
               <img
-                src={me1}
+                src={me2}
                 className="w-full h-full object-cover"
                 alt="profile"
               />
