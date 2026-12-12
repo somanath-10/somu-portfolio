@@ -19,6 +19,7 @@ export default function Sculpture({ enabled }: { enabled: boolean }) {
     const frame = frameRef.current;
     const canvas = canvasRef.current;
     if (!frame || !canvas || !enabled) return;
+    if (!window.matchMedia("(pointer: fine) and (min-width: 760px)").matches) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
@@ -44,7 +45,7 @@ export default function Sculpture({ enabled }: { enabled: boolean }) {
       if (!width || !height) return;
       px += (scene.x - px) * 0.055;
       py += (scene.y - py) * 0.055;
-      const scroll = Math.min(1, scene.scroll / window.innerHeight);
+      const scroll = Math.min(1, window.scrollY / window.innerHeight);
       const angle = 0.12 * Math.sin(time * 0.52) + px * 0.28;
       const pitch = 0.22 + py * 0.24;
       const ca = Math.cos(angle), sa = Math.sin(angle), cp = Math.cos(pitch), sp = Math.sin(pitch);
@@ -111,22 +112,18 @@ export default function Sculpture({ enabled }: { enabled: boolean }) {
 
   return (
     <div className="sculpture" ref={frameRef} aria-hidden="true">
-      <div className="sculpture-orbit" />
       <div className="sculpture-knot">
         <img
           className="sculpture-poster"
           src={import.meta.env.BASE_URL + "assets/obsidian-knot.webp"}
           srcSet={import.meta.env.BASE_URL + "assets/obsidian-knot-mobile.webp 640w, " + import.meta.env.BASE_URL + "assets/obsidian-knot.webp 1120w"}
-          sizes="(max-width: 736px) 88vw, 50vw"
+          sizes="(max-width: 816px) 125vw, 64vw"
           alt=""
           width="1120"
           height="1120"
-          fetchPriority="high"
         />
         <canvas ref={canvasRef} className="sculpture-mesh" />
       </div>
-      <span className="reticle reticle-nw" /><span className="reticle reticle-ne" />
-      <span className="reticle reticle-sw" /><span className="reticle reticle-se" />
     </div>
   );
 }

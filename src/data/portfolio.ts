@@ -7,13 +7,13 @@ export const profile = {
   name: "Somanath Reddy",
   portrait: import.meta.env.BASE_URL + "assets/somanath-portrait-cutout.webp",
   shortName: "S. Reddy",
-  role: "Full-stack & AI Engineer",
+  role: "Full stack and AI engineer",
   location: "India",
-  availability: "Open to opportunities",
+  availability: "Available for work",
   resume: "https://drive.google.com/file/d/1DjZbfhDSrdNJvf7ibWIA97BIumuK-Oey/view",
   github: "https://github.com/somanath-10",
   linkedin: "https://www.linkedin.com/in/somanathreddys/",
-  tagline: "I build real-time web and mobile products and AI tools that automate routine work.",
+  tagline: "I build booking systems, payment flows and AI assistants.",
 };
 
 export const sections = [
@@ -21,11 +21,12 @@ export const sections = [
   { id: "work", label: "Work" },
   { id: "stack", label: "Stack" },
   { id: "experience", label: "Experience" },
+  { id: "faq", label: "FAQ" },
   { id: "contact", label: "Contact" },
 ] as const;
 
 export type SectionId = typeof sections[number]["id"];
-export type ProjectId = "podchamber" | "studynotion" | "ecomzy" | "weather";
+export type ProjectId = "podchamber" | "studynotion" | "ecomzy";
 
 export interface Project {
   id: ProjectId;
@@ -34,10 +35,8 @@ export interface Project {
   year: string;
   summary: string;
   problem: string;
-  metric: { value: string; label: string };
   stack: string[];
-  flow: readonly [string, string, string];
-  decisions: string[];
+  steps: { action: string; tool: string; detail: string }[];
   repo: string;
   demo?: string;
 }
@@ -46,16 +45,15 @@ export const projects: Project[] = [
   {
     id: "podchamber",
     name: "PodChamber",
-    kind: "Real-time audio",
+    kind: "Remote recording",
     year: "2026",
-    summary: "A browser-based podcast studio for inviting guests, recording together, and retrieving the session securely.",
-    problem: "Give hosts and guests one place to connect remotely, record a conversation, and get the resulting file back.",
-    metric: { value: "3", label: "stages from room to download" },
+    summary: "A browser studio for recording a podcast with a remote guest and sharing it by private link.",
+    problem: "How can a host invite a guest, record a conversation and get the audio file in one place?",
     stack: ["React", "TypeScript", "WebRTC", "Socket.IO", "AWS S3"],
-    flow: ["Recording room", "WebRTC session", "AWS S3 delivery"],
-    decisions: [
-      "Use Socket.IO to coordinate rooms and WebRTC to connect participants in the browser.",
-      "Send recordings to S3 with multipart uploads and provide secure links for retrieval.",
+    steps: [
+      { action: "Join room", tool: "Socket.IO", detail: "I used Socket.IO to coordinate who joins each room. Both participants need to join the same session before their browsers can connect." },
+      { action: "Record", tool: "WebRTC", detail: "I used WebRTC for the media connection. The browsers exchange audio while the room logic stays separate." },
+      { action: "Deliver", tool: "AWS S3", detail: "I split recordings into parts for upload to S3. A private link lets participants retrieve the recording without making it public." },
     ],
     repo: "https://github.com/somanath-10/Pod-Chamber",
   },
@@ -64,14 +62,13 @@ export const projects: Project[] = [
     name: "StudyNotion",
     kind: "Online learning",
     year: "2024",
-    summary: "A course platform for instructors to publish coding lessons and students to buy, follow, and review them.",
-    problem: "Give instructors and learners a shared platform with separate workflows for publishing and taking courses.",
-    metric: { value: "2", label: "course workflows" },
+    summary: "Instructors publish coding lessons. Students buy courses, track their progress and leave reviews.",
+    problem: "How can instructors manage lessons while students see just the tools they need to learn?",
     stack: ["MongoDB", "Express", "React", "Node.js", "Razorpay"],
-    flow: ["Course dashboard", "Course API", "Razorpay checkout"],
-    decisions: [
-      "Give instructors a dashboard for creating courses and managing lessons.",
-      "Connect Razorpay checkout to the enrollment flow, with progress, ratings, and reviews for students.",
+    steps: [
+      { action: "Publish", tool: "Instructor dashboard", detail: "I gave instructors a dashboard for creating courses and managing individual lessons." },
+      { action: "Enroll", tool: "Razorpay", detail: "I linked Razorpay checkout to enrollment so a student can move from buying a course to opening the lessons." },
+      { action: "Learn", tool: "Student dashboard", detail: "I put lesson progress, ratings and reviews in the student flow. Learners can see where they left off and give the instructor feedback." },
     ],
     repo: "https://github.com/somanath-10/studynotion",
     demo: "https://studynotion-seven-lac.vercel.app/",
@@ -81,78 +78,77 @@ export const projects: Project[] = [
     name: "Ecomzy",
     kind: "Commerce interface",
     year: "2024",
-    summary: "A shopping cart demo with editable quantities, a checkout summary, and cart state that survives a refresh.",
-    problem: "Keep a shopper’s selections and totals in sync as items change, including after a page reload.",
-    metric: { value: "Local", label: "cart persistence" },
+    summary: "A shopping cart that recalculates totals as you shop and remembers your items after a refresh.",
+    problem: "How do you keep quantities, the subtotal and a saved cart in sync when a shopper changes an order?",
     stack: ["React", "Redux Toolkit", "Tailwind CSS", "Local Storage"],
-    flow: ["Product list", "Redux cart", "Local storage"],
-    decisions: [
-      "Keep cart state in Redux Toolkit so item controls and checkout totals use the same data.",
-      "Persist the cart locally to restore selections on a reload.",
+    steps: [
+      { action: "Choose", tool: "React", detail: "I connected the product list to the cart so a shopper can change a selection without leaving the page." },
+      { action: "Calculate", tool: "Redux Toolkit", detail: "I used a shared cart state for item counts and totals. Both views read the same quantities, so a change in one appears in the other." },
+      { action: "Restore", tool: "Local storage", detail: "I saved the cart in the browser to restore it on reload. Selections stay on that device and don’t require an account." },
     ],
     repo: "https://github.com/somanath-10/Ecomzy_shopping_cart",
     demo: "https://ecomzy-shopping-cart-pearl.vercel.app/",
-  },
-  {
-    id: "weather",
-    name: "Weather App",
-    kind: "API integration",
-    year: "2024",
-    summary: "A vanilla JavaScript app for checking current conditions by location or city search.",
-    problem: "Make local weather easy to look up while giving users a city search when location access is unavailable.",
-    metric: { value: "2", label: "location inputs" },
-    stack: ["JavaScript", "Geolocation", "OpenWeather API"],
-    flow: ["City or location", "OpenWeather API", "Conditions display"],
-    decisions: [
-      "Offer geolocation and a manual city input so both flows reach the same conditions view.",
-      "Use vanilla JavaScript for request handling and state-driven updates.",
-    ],
-    repo: "https://github.com/somanath-10/Weather_app",
-    demo: "https://weather-app-zeta-five-6hfi8937tx.vercel.app/",
   },
 ];
 
 export const experience = [
   {
+    id: "ai",
+    focus: "Applied AI",
+    headline: "Chatbots and workflow automation",
+    contribution: "I built chatbots and AI agents to automate recurring tasks. I also developed an internal tool for managing utilities.",
     company: "DeepDrishti.ai",
-    role: "AI Intern",
+    role: "AI intern",
     dates: "Jun – Jul 2026",
     logo: deepDrishti,
     points: [
       "Built AI agents, chatbots, and workflow automations.",
-      "Developed an internal utility manager and a voice agent for sales workflows.",
+      "Developed an internal tool for managing utilities.",
     ],
-    stack: ["AI agents", "Workflow automation", "Voice interfaces"],
+    stack: ["AI agents", "Workflow automation"],
   },
   {
+    id: "mobile",
+    focus: "Mobile apps",
+    headline: "Identity checks and rental payments",
+    contribution: "I built the login, session and booking flows for a rental app. I integrated HyperVerge for photo ID checks and Razorpay for payments.",
     company: "Think Logic Tech Solutions",
-    role: "Full-stack App Developer Intern",
+    role: "Full stack app developer intern",
     dates: "Nov 2024 – Jan 2025",
     logo: thinkLogic,
     points: [
-      "Built booking, OTP login, and session management for a paying-guest accommodation app.",
+      "Built booking, OTP login, and session management for a rental accommodation app.",
       "Integrated Razorpay payments and HyperVerge photo ID verification.",
     ],
     stack: ["React Native", "JWT", "Razorpay", "HyperVerge"],
   },
   {
+    id: "web",
+    focus: "Web apps",
+    headline: "Campus housing applications",
+    contribution: "I helped launch the institute’s first hostel website. I built a dashboard where staff could review applications, with permissions for each role.",
     company: "NIT Andhra Pradesh",
-    role: "Frontend Developer",
+    role: "Frontend developer",
     dates: "May – Jul 2024",
     logo: nitap,
     points: [
       "Helped launch the institute’s first official hostel website and built its admin dashboard.",
-      "Implemented role-based access and an approval flow for room applications.",
+      "Implemented access by role and an approval flow for room applications.",
     ],
-    stack: ["React", "Admin dashboard", "Role-based access"],
+    stack: ["React", "Admin dashboard", "Access control"],
   },
 ];
 
+export type Position = typeof experience[number];
+
+export type ProfileEntry = Position | Project;
+export const profileEntries: ProfileEntry[] = [...experience, ...projects];
+
 export const skillGroups = [
   { id: "frontend", label: "Frontend" },
-  { id: "systems", label: "Backend & Systems" },
-  { id: "ai", label: "AI / ML" },
-  { id: "tooling", label: "DevOps & Tooling" },
+  { id: "systems", label: "Backend" },
+  { id: "ai", label: "AI" },
+  { id: "tooling", label: "Tooling" },
 ] as const;
 
 export type SkillGroup = typeof skillGroups[number]["id"];
@@ -160,25 +156,94 @@ export type SkillGroup = typeof skillGroups[number]["id"];
 export interface Skill {
   name: string;
   group: SkillGroup;
-  mark: string;
+  mark: "react" | "native" | "TS" | "JS" | "node" | "ex" | "leaf" | "db" | "waves" | "socket" | "py" | "nodes" | "boxes" | "git" | "s3";
   color: string;
+  description: string;
+  example?: string;
   related: string[];
 }
 
 export const skills: Skill[] = [
-  { name: "React", group: "frontend", mark: "react", color: "#74DCFF", related: ["TypeScript", "React Native", "Node.js"] },
-  { name: "React Native", group: "frontend", mark: "react", color: "#9BB9FF", related: ["React", "JavaScript"] },
-  { name: "TypeScript", group: "frontend", mark: "TS", color: "#86C1FF", related: ["React", "JavaScript", "Node.js"] },
-  { name: "JavaScript", group: "frontend", mark: "JS", color: "#FFE174", related: ["TypeScript", "React Native", "Node.js"] },
-  { name: "Node.js", group: "systems", mark: "node", color: "#B4DE8E", related: ["Express", "MongoDB", "WebRTC"] },
-  { name: "Express", group: "systems", mark: "ex", color: "#D7D8E3", related: ["Node.js", "PostgreSQL", "MongoDB"] },
-  { name: "PostgreSQL", group: "systems", mark: "db", color: "#A5BCF9", related: ["Express", "Docker"] },
-  { name: "MongoDB", group: "systems", mark: "leaf", color: "#87E3A2", related: ["Express", "Node.js"] },
-  { name: "WebRTC", group: "systems", mark: "waves", color: "#B7A7FB", related: ["React", "Node.js"] },
-  { name: "Python", group: "ai", mark: "py", color: "#F9D780", related: ["AI agents", "Docker"] },
-  { name: "AI agents", group: "ai", mark: "nodes", color: "#D1FA85", related: ["Python", "Node.js"] },
-  { name: "Docker", group: "tooling", mark: "boxes", color: "#80D5FE", related: ["PostgreSQL", "Python", "Git"] },
-  { name: "Git", group: "tooling", mark: "git", color: "#FCA18B", related: ["Docker", "React"] },
+  {
+    name: "React", group: "frontend", mark: "react", color: "#74DCFF",
+    description: "I built recording rooms, course screens and a dashboard for reviewing housing applications.",
+    related: ["TypeScript", "React Native", "Node.js"],
+  },
+  {
+    name: "React Native", group: "frontend", mark: "native", color: "#9BB9FF",
+    description: "I built the mobile screens for signing in, verifying identity and booking a rental.",
+    related: ["React", "JavaScript"],
+  },
+  {
+    name: "TypeScript", group: "frontend", mark: "TS", color: "#86C1FF",
+    description: "In PodChamber, TypeScript helps catch mismatches between the data a recording room provides and what the interface expects.",
+    related: ["React", "JavaScript", "Node.js"],
+  },
+  {
+    name: "JavaScript", group: "frontend", mark: "JS", color: "#FFE174",
+    description: "A cart can calculate its total directly from item quantities. That keeps the price in sync with every edit.",
+    example: "const total = cart.reduce(\n  (sum, item) => sum + item.price * item.qty,\n  0\n)",
+    related: ["TypeScript", "React Native", "Node.js"],
+  },
+  {
+    name: "Node.js", group: "systems", mark: "node", color: "#B4DE8E",
+    description: "Node.js runs the backend for StudyNotion, connecting the course dashboard to the database and checkout.",
+    related: ["Express", "MongoDB", "WebRTC"],
+  },
+  {
+    name: "Express", group: "systems", mark: "ex", color: "#D7D8E3",
+    description: "Express handles requests between the StudyNotion dashboard and its course API.",
+    related: ["Node.js", "PostgreSQL", "MongoDB"],
+  },
+  {
+    name: "MongoDB", group: "systems", mark: "leaf", color: "#87E3A2",
+    description: "StudyNotion uses a document database to store course information for instructors and learners.",
+    related: ["Express", "Node.js"],
+  },
+  {
+    name: "PostgreSQL", group: "systems", mark: "db", color: "#A5BCF9",
+    description: "For a housing dashboard, one query can count pending, approved and rejected applications.",
+    example: "SELECT status, COUNT(*) AS total\nFROM applications\nGROUP BY status",
+    related: ["Express", "Docker"],
+  },
+  {
+    name: "WebRTC", group: "systems", mark: "waves", color: "#B7A7FB",
+    description: "I connected the host and guest browsers in PodChamber so they could exchange audio during a recording.",
+    related: ["Socket.IO", "React", "Node.js"],
+  },
+  {
+    name: "Socket.IO", group: "systems", mark: "socket", color: "#F0F0F0",
+    description: "I used room events to bring the host and guest into the same PodChamber session before their audio connects.",
+    related: ["WebRTC", "Node.js"],
+  },
+  {
+    name: "Python", group: "ai", mark: "py", color: "#F9D780",
+    description: "A workflow can flag low confidence answers for a person to review before a chatbot sends them.",
+    example: "def needs_review(answer, threshold):\n    return answer.confidence < threshold",
+    related: ["AI agents", "Docker"],
+  },
+  {
+    name: "AI agents", group: "ai", mark: "nodes", color: "#D1FA85",
+    description: "I built chatbots and agents at DeepDrishti.ai to automate recurring tasks.",
+    related: ["Python", "Node.js"],
+  },
+  {
+    name: "Docker", group: "tooling", mark: "boxes", color: "#80D5FE",
+    description: "A container can serve a production build locally so the team can check the same files before release.",
+    example: "FROM nginx:alpine\nCOPY dist/ /usr/share/nginx/html/",
+    related: ["PostgreSQL", "Python", "Git"],
+  },
+  {
+    name: "Git", group: "tooling", mark: "git", color: "#FCA18B",
+    description: "A focused history shows which commits changed the interface without mixing in unrelated work.",
+    example: "git log --oneline -- src/components",
+    related: ["Docker", "React"],
+  },
+  {
+    name: "AWS S3", group: "tooling", mark: "s3", color: "#FFAC72",
+    description: "I split PodChamber recordings into parts for upload to S3, then provided a private link to retrieve the finished file.",
+    related: ["WebRTC", "Socket.IO"],
+  },
 ];
 
 export const stats = [

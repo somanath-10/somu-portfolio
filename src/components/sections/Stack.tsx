@@ -1,162 +1,184 @@
+import { forwardRef, useImperativeHandle, useState, type KeyboardEvent } from "react";
+import { ArrowUpRightIcon } from "@phosphor-icons/react/ArrowUpRight";
+import { ArrowRightIcon } from "@phosphor-icons/react/ArrowRight";
+import { TerminalWindowIcon } from "@phosphor-icons/react/TerminalWindow";
+import { HandTapIcon } from "@phosphor-icons/react/HandTap";
+import { experience, projects, skills, skillGroups, type Position, type Project, type Skill, type SkillGroup } from "../../data/portfolio";
+import { Monogram } from "../motion/Effects";
+import { ProjectArt } from "../ui/ProjectArt";
+import SkillMark from "../ui/SkillMark";
 
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
-import { CircleHelp, SquareTerminal } from "lucide-react";
-import { animate, LayoutGroup, motion, useInView } from "motion/react";
-import { profile, skillGroups, skills, stats, type Skill, type SkillGroup } from "../../data/portfolio";
+type StackProps = {
+  onProject: (project: Project, tool: string) => void;
+  onProfile: (position: Position) => void;
+  onTerminal: (skill: Skill) => void;
+};
 
-function SkillMark({ mark }: { mark: string }) {
-  let glyph;
-  switch (mark) {
-    case "react": glyph = <><ellipse cx="12" cy="12" rx="10" ry="4" /><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)" /><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)" /><circle cx="12" cy="12" r="1" fill="currentColor" /></>; break;
-    case "node": glyph = <path d="M12 2l9 5v10l-9 5-9-5V7zM9 9v6m0-6 6 6m0-6v6" />; break;
-    case "leaf": glyph = <path d="M12 22V8m0 11C2 15 6 8 12 2c6 6 10 13 0 17Z" />; break;
-    case "db": glyph = <><ellipse cx="12" cy="6" rx="8" ry="3" /><path d="M4 6v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0" /></>; break;
-    case "waves": glyph = <path d="M2 9c3-5 6 5 10 0s7 5 10 0M2 15c3-5 6 5 10 0s7 5 10 0" />; break;
-    case "nodes": glyph = <><path d="M7 7l10 10M7 17 17 7" /><circle cx="5" cy="5" r="2.5" /><circle cx="19" cy="5" r="2.5" /><circle cx="5" cy="19" r="2.5" /><circle cx="19" cy="19" r="2.5" /></>; break;
-    case "boxes": glyph = <path d="M3 14h18l-3 4-4 2H8l-4-3-1-3zm3 0V9h5v5m0-5V5h5v9m0-5h4v5" />; break;
-    case "git": glyph = <><path d="M12 2 22 12 12 22 2 12 12 2zm-4 6 8 8m-4-4v5" /><circle cx="8" cy="8" r="1" /><circle cx="16" cy="16" r="1" /></>; break;
-    case "TS": glyph = <><rect x="2" y="2" width="20" height="20" rx="3" /><path d="M5.5 8h6m-3 0v8m9.5-8h-4v4h4v4h-4" /></>; break;
-    case "JS": glyph = <><rect x="2" y="2" width="20" height="20" rx="3" /><path d="M10 8v7l-1 1H6l-1-1m13-7h-4v4h4v4h-4" /></>; break;
-    case "ex": glyph = <path d="M10 16H7a3 3 0 0 1 0-6h3v3H4m9-3 6 6m0-6-6 6" />; break;
-    case "py": glyph = <><path d="M12 3H8a3 3 0 0 0-3 3v3H3v5a3 3 0 0 0 3 3h4v-5h6a2 2 0 0 0 2-2V6a3 3 0 0 0-3-3h-3zm0 18h4a3 3 0 0 0 3-3v-3h2v-4a3 3 0 0 0-3-3m-8 9v2a2 2 0 0 0 2 2" /><circle cx="9" cy="6" r=".65" /><circle cx="15" cy="18" r=".65" /></>; break;
-    default: glyph = <circle cx="12" cy="12" r="8" />;
-  }
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">{glyph}</svg>;
+const pad = (n: number) => String(n).padStart(2, "0");
+
+const compactLabels: Partial<Record<Skill["mark"], string>> = {
+  native: "Native", db: "Postgres", leaf: "Mongo",
+};
+
+function Readout({ index }: { index: number }) {
+  return (
+    <div className="pad-rail" aria-hidden="true">
+      <Monogram />
+      <div className="pad-grille">{Array.from({ length: 12 }, (_, i) => <i key={i} />)}</div>
+      <div className="pad-screen">
+        <span>{pad(index + 1)} / {pad(skills.length)}</span>
+        <div className="pad-meter">{skills.map((tool, i) => <i key={tool.name} data-lit={i <= index} />)}</div>
+      </div>
+    </div>
+  );
 }
 
-function SkillMatrix({ high }: { high: boolean }) {
-  const [filter, setFilter] = useState<SkillGroup | "all">("all");
-  const [selected, setSelected] = useState<Skill | null>(null);
-  const [preview, setPreview] = useState<Skill | null>(null);
-  const current = preview ?? selected;
-  const visible = filter === "all" ? skills : skills.filter(({ group }) => group === filter);
+function ToolDetails({ skill, onProject, onProfile, onSelect }: Pick<StackProps, "onProject" | "onProfile"> & {
+  skill: Skill;
+  onSelect: (skill: Skill) => void;
+}) {
+  const work = projects.filter(item => item.stack.includes(skill.name));
+  const roles = experience.filter(item => item.stack.includes(skill.name));
+  const group = skillGroups.find(item => item.id === skill.group);
+  const showWork = work.length + roles.length > 0;
+
   return (
-    <div className="surface matrix">
-      <div className="bento-heading"><h3>Skill matrix</h3><span>{visible.length} shown</span></div>
-      <LayoutGroup id="skill-matrix">
-        <div className="skill-filters" role="group" aria-label="Filter skills">
-          {[{ id: "all", label: "All" } as const, ...skillGroups].map(({ id, label }) => (
-            <button type="button" aria-pressed={filter === id} key={id} onClick={() => {
-              setFilter(id);
-              setPreview(null);
-              setSelected(null);
-            }}>
-              {filter === id && (high ? <motion.span className="skill-selection" layoutId="skill-selection" /> : <span className="skill-selection" />)}
-              <span>{label}</span>
+    <div className="tool-details" id="tool-details" aria-labelledby="tool-title">
+      <div aria-live="polite" aria-atomic="true">
+        <div className="tool-summary" key={skill.name}>
+          <p className="micro">{group?.label}</p>
+          <h3 id="tool-title" className="heading-1">
+            <span style={{ color: skill.color }}><SkillMark mark={skill.mark} /></span>{skill.name}
+          </h3>
+          <p>{skill.description}</p>
+        </div>
+      </div>
+      {!showWork && skill.example && (
+        <div className="tool-example">
+          <h4 className="micro">Code example</h4>
+          <pre><code>{skill.example}</code></pre>
+        </div>
+      )}
+      {showWork && (
+        <div className="tool-examples">
+          <h4 className="micro">Used in</h4>
+          {work.map(item => (
+            <button type="button" key={item.id} data-project={item.id} onClick={() => onProject(item, skill.name)} aria-haspopup="dialog">
+              <ProjectArt project={item.id} />
+              {item.name}<span>{item.kind}</span><ArrowUpRightIcon size={18} />
+            </button>
+          ))}
+          {roles.map(role => (
+            <button type="button" key={role.id} onClick={() => onProfile(role)} aria-haspopup="dialog">
+              <img src={role.logo} alt="" width={36} height={36} />
+              {role.company}<span>{role.focus}</span><ArrowUpRightIcon size={18} />
             </button>
           ))}
         </div>
-        <div className="skill-grid">
-          {visible.map((skill, index) => (
-            <motion.button layout={high ? "position" : false} key={skill.name} type="button" className="skill-tile"
-              initial={high ? { opacity: 0.82, y: 6 } : false}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: high ? 0.26 : 0, delay: high ? Math.min(index, 5) * 0.028 : 0 }}
-              data-connected={current?.name === skill.name || current?.related.includes(skill.name) || undefined}
-              aria-pressed={selected?.name === skill.name} aria-label={skill.name + ", show connections"}
-              style={{ "--skill-color": skill.color } as CSSProperties}
-              onPointerEnter={(event) => { if (event.pointerType !== "touch") setPreview(skill); }}
-              onPointerLeave={(event) => { if (event.pointerType !== "touch" && !event.currentTarget.matches(":focus-visible")) setPreview(null); }}
-              onFocus={(event) => { if (event.currentTarget.matches(":focus-visible")) setPreview(skill); }}
-              onBlur={() => setPreview(null)}
-              onClick={() => setSelected((previous) => previous?.name === skill.name ? null : skill)}>
-              <SkillMark mark={skill.mark} /><span>{skill.name}</span>
-            </motion.button>
+      )}
+      {work.length + roles.length < 3 && (
+        <div className="related-tools">
+          <h4 className="micro">Related tools</h4>
+          <div>
+            {skill.related.map(name => {
+              const item = skills.find(tool => tool.name === name);
+              return item && <button type="button" key={item.name} onClick={() => onSelect(item)}>
+                <SkillMark mark={item.mark} />{item.name}<ArrowRightIcon size={15} />
+              </button>;
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export type StackControls = { select: (skill: Skill) => void };
+
+const Stack = forwardRef<StackControls, StackProps>(function Stack({ onProject, onProfile, onTerminal }, ref) {
+  const [active, setActive] = useState(skills[0]);
+  const [filter, setFilter] = useState<SkillGroup | "all">("all");
+  const [tabStop, setTabStop] = useState(0);
+  const index = skills.indexOf(active);
+
+  function select(skill: Skill) {
+    setActive(skill);
+    setTabStop(skills.indexOf(skill));
+    if (filter !== "all" && filter !== skill.group) setFilter("all");
+  }
+
+  useImperativeHandle(ref, () => ({ select }));
+
+  function highlight(group: SkillGroup | "all") {
+    setFilter(group);
+    if (group === "all" || active.group === group) return;
+    const groupSkills = skills.filter(tool => tool.group === group);
+    const first = groupSkills.find(tool => [...projects, ...experience].some(item => item.stack.includes(tool.name))) ?? groupSkills[0];
+    if (first) {
+      setActive(first);
+      setTabStop(skills.indexOf(first));
+    }
+  }
+
+  function navigate(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const count = skills.length + 1;
+    const targets: Record<string, number> = {
+      ArrowRight: tabStop + 1, ArrowLeft: tabStop - 1,
+      ArrowUp: tabStop - 4, ArrowDown: tabStop + 4, Home: 0, End: count - 1,
+    };
+    if (!Object.hasOwn(targets, event.key)) return;
+    event.preventDefault();
+    const next = (targets[event.key] + count) % count;
+    if (next < skills.length) select(skills[next]);
+    else setTabStop(next);
+    event.currentTarget.querySelectorAll("button")[next]?.focus();
+  }
+
+  return (
+    <section className="section container stack-section" id="stack" tabIndex={-1} aria-labelledby="stack-title">
+      <div className="section-header">
+        <h2 className="section-title" id="stack-title">Tech stack<span>.</span></h2>
+        <div className="stack-filters" role="group" aria-label="Highlight tools by category">
+          {[{ id: "all", label: "All" } as const, ...skillGroups].map(group => (
+            <button key={group.id} type="button" aria-pressed={filter === group.id} onClick={() => highlight(group.id)}>
+              {group.label}
+            </button>
           ))}
         </div>
-      </LayoutGroup>
-      <p className="matrix-detail">
-        {current ? <><strong>{current.name}</strong> connects with {current.related.join(", ")}.</>
-          : <><CircleHelp size={15} /> Select a skill to see related tools.</>}
-      </p>
-    </div>
-  );
-}
-
-const commands = ["help", "whoami", "stack", "contact", "clear"] as const;
-type Command = typeof commands[number];
-const output: Record<Exclude<Command, "clear">, string> = {
-  help: "Commands: whoami, stack, contact, clear",
-  whoami: profile.name + " — " + profile.role + " in " + profile.location + ".",
-  stack: skills.map(({ name }) => name).join(" · "),
-  contact: "Use the form in #contact or connect on LinkedIn.",
-};
-
-function Terminal() {
-  const [command, setCommand] = useState("");
-  const [lines, setLines] = useState<{ id: number; command: string; text: string }[]>([]);
-  const history = useRef<HTMLDivElement>(null);
-  const nextId = useRef(0);
-
-  const execute = (input: string) => {
-    const value = input.trim().toLowerCase();
-    if (!value) return;
-    setCommand("");
-    if (value === "clear") { setLines([]); return; }
-    const text = Object.hasOwn(output, value) ? output[value as keyof typeof output] : "Unknown command. Type help to list commands.";
-    const id = nextId.current++;
-    setLines((previous) => [...previous.slice(-19), { id, command: value, text }]);
-  };
-  const submit = (event: FormEvent) => { event.preventDefault(); execute(command); };
-  useEffect(() => {
-    if (history.current) history.current.scrollTop = history.current.scrollHeight;
-  }, [lines]);
-
-  return (
-    <div className="surface terminal">
-      <div className="bento-heading"><h3><SquareTerminal size={18} /> Terminal</h3></div>
-      <div className="terminal-history" ref={history} role="log" aria-label="Terminal output" data-lenis-prevent>
-        {!lines.length && <p>Type <strong>help</strong> to get started.</p>}
-        {lines.map((line) => <div className="terminal-entry" key={line.id}><p className="terminal-command">$ {line.command}</p><p>{line.text}</p></div>)}
       </div>
-      <form className="terminal-input" onSubmit={submit}>
-        <span aria-hidden="true">$</span>
-        <input aria-label="Terminal command" autoComplete="off" spellCheck={false} maxLength={48} placeholder="Enter a command" value={command} onChange={(event) => setCommand(event.target.value)} />
-        <button type="submit">Run</button>
-      </form>
-      <div className="terminal-presets" role="group" aria-label="Preset commands">
-        {commands.map((preset) => <button type="button" key={preset} onClick={() => execute(preset)}>{preset}</button>)}
-      </div>
-    </div>
-  );
-}
-
-function Stats({ high }: { high: boolean }) {
-  const tile = useRef<HTMLDivElement>(null);
-  const inView = useInView(tile, { once: true, amount: 0.4 });
-  useEffect(() => {
-    const element = tile.current;
-    if (!high || !inView || !element) return;
-    const counters = Array.from(element.querySelectorAll<HTMLElement>(".stat-number"));
-    const animations = counters.map((counter, index) => animate(0, stats[index].value, {
-      duration: 0.78, delay: index * 0.11, ease: "easeOut",
-      onUpdate: (value) => { counter.textContent = String(Math.round(value)).padStart(2, "0"); },
-    }));
-    return () => {
-      animations.forEach((animation) => animation.stop());
-      counters.forEach((counter, index) => { counter.textContent = String(stats[index].value).padStart(2, "0"); });
-    };
-  }, [high, inView]);
-  return (
-    <div className="surface core-stats" ref={tile}>
-      <h3>Portfolio stats</h3>
-      <dl>{stats.map(({ value, label }) => (
-        <div key={label}>
-          <dt>{label}</dt>
-          <dd><span className="sr-only">{value}</span><span className="stat-number" aria-hidden="true">{String(value).padStart(2, "0")}</span></dd>
+      <div className="stack-studio">
+        <div className="pad-stage">
+          <div className="keypad">
+            <Readout index={index} />
+            <div className="pad-tray" role="toolbar" aria-label="Technology keys" aria-describedby="pad-help" onKeyDown={navigate}>
+              {skills.map((skill, i) => (
+                <button key={skill.name} type="button" className="tool-key" data-mark={skill.mark} tabIndex={tabStop === i ? 0 : -1}
+                  data-muted={filter !== "all" && skill.group !== filter}
+                  aria-pressed={skill === active} aria-controls="tool-details" aria-label={skill.name}
+                  onClick={() => select(skill)}>
+                  <span className="keycap">
+                    <SkillMark mark={skill.mark} />
+                    {compactLabels[skill.mark] ? <>
+                      <span className="full-label">{skill.name}</span>
+                      <span className="short-label">{compactLabels[skill.mark]}</span>
+                    </> : <span>{skill.name}</span>}
+                  </span>
+                </button>
+              ))}
+              <button className="tool-key terminal-key" type="button" tabIndex={tabStop === skills.length ? 0 : -1}
+                aria-label="Open terminal" aria-haspopup="dialog" onClick={() => { setTabStop(skills.length); onTerminal(active); }}>
+                <span className="keycap"><TerminalWindowIcon weight="bold" /><span>Terminal</span></span>
+              </button>
+            </div>
+            <div className="pad-feet" aria-hidden="true"><i /><i /></div>
+          </div>
+          <p className="pad-help" id="pad-help"><HandTapIcon size={16} /> Select a key or use the arrow keys</p>
         </div>
-      ))}</dl>
-    </div>
-  );
-}
-
-export default function Stack({ high }: { high: boolean }) {
-  return (
-    <section className="section container" id="stack" tabIndex={-1} aria-labelledby="stack-title">
-      <div className="section-header">
-        <h2 className="section-title" id="stack-title">Toolkit<span>.</span></h2>
+        <ToolDetails skill={active} onProject={onProject} onProfile={onProfile} onSelect={select} />
       </div>
-      <div className="stack-bento"><SkillMatrix high={high} /><Terminal /><Stats high={high} /></div>
     </section>
   );
-}
+});
+
+export default Stack;

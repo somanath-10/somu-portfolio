@@ -1,97 +1,97 @@
-
-import { CircleCheck, CloudSun, Headphones, Layers, Mic, Package, Radio, ShoppingBag, Sun, Waves } from "lucide-react";
-import { type CSSProperties, type ReactNode } from "react";
+import { useState } from "react";
+import { PlayIcon } from "@phosphor-icons/react/Play";
+import { StopIcon } from "@phosphor-icons/react/Stop";
+import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react/ArrowCounterClockwise";
+import { MinusIcon } from "@phosphor-icons/react/Minus";
+import { PlusIcon } from "@phosphor-icons/react/Plus";
+import { CheckIcon } from "@phosphor-icons/react/Check";
+import { HandTapIcon } from "@phosphor-icons/react/HandTap";
 import type { ProjectId } from "../../data/portfolio";
+import { cartTotal, courseProgress, lessons, products, ProjectArt } from "./ProjectArt";
 
-const wave = Array.from({ length: 52 }, (_, index) =>
-  11 + Math.abs(Math.sin(index * 1.13) * Math.cos(index * 0.17)) * 46,
-);
-
-const previewMeta = {
-  podchamber: { name: "PodChamber", mode: "Studio", color: "#C8FF00" },
-  studynotion: { name: "StudyNotion", mode: "My learning", color: "#B4A5FF" },
-  ecomzy: { name: "Ecomzy", mode: "Shopping cart", color: "#81DEC2" },
-  weather: { name: "Weather", mode: "Local conditions", color: "#97CAFF" },
-} satisfies Record<ProjectId, { name: string; mode: string; color: string }>;
-
-function PodPreview({ active }: { active: boolean }) {
+function Meter({ guest = false }: { guest?: boolean }) {
   return (
-    <div className="pod-preview">
-      <div className="preview-title-line"><strong>Recording room</strong><span className="preview-pill"><i /> {active ? "Recording" : "Ready"}</span></div>
-      <div className="preview-wave">{wave.map((height, index) => (
-        <span key={index} style={{ "--bar-size": height + "px", "--bar-delay": (index % 13) * -0.09 + "s" } as CSSProperties} />
-      ))}</div>
-      <div className="preview-peers">
-        <span><Mic size={13} /> Host <i /></span><span><Headphones size={13} /> Guest <i /></span>
+    <span className="tape-meter" aria-hidden="true">
+      {Array.from({ length: 21 }, (_, i) => {
+        const seed = Math.abs(Math.sin(i * 0.6 + (guest ? 2 : 1)) * Math.cos(i * 2));
+        return <i key={i} style={{ height: 18 + 82 * seed + "%", animationDelay: seed * -.65 + "s" }} />;
+      })}
+    </span>
+  );
+}
+
+function PodPreview() {
+  const [step, setStep] = useState(0);
+  const Icon = [PlayIcon, StopIcon, ArrowCounterClockwiseIcon][step];
+  const action = ["Start session", "End session", "Reset session"][step];
+  return (
+    <div className="device" data-playing={step === 1}>
+      <ProjectArt project="podchamber" />
+      <div className="device-panel">
+        <div className="device-controls">
+          <Meter />
+          <button type="button" className="device-action" onClick={() => setStep((step + 1) % 3)}>
+            <Icon weight="fill" size={16} />{action}
+          </button>
+          <Meter guest />
+        </div>
+        <p role="status">{["Host and guest ready", "Recording two sample tracks", "Sample complete · Private delivery"][step]}</p>
       </div>
     </div>
   );
 }
 
-function StudyPreview({ active }: { active: boolean }) {
+function StudyPreview() {
+  const [completed, setCompleted] = useState(2);
   return (
-    <div className="study-preview">
-      <div className="preview-title-line"><strong>TypeScript essentials</strong><span className="preview-pill">{active ? "75%" : "50%"} done</span></div>
-      <div className="preview-progress"><span style={{ transform: "scaleX(" + (active ? 0.75 : 0.5) + ")" }} /></div>
-      <div className="preview-lessons">
-        <span><CircleCheck size={14} /> Your first types</span>
-        <span><CircleCheck size={14} /> Functions &amp; interfaces</span>
-        <span className={active ? "preview-lesson-complete" : "preview-lesson-next"}>{active ? <CircleCheck size={14} /> : <Layers size={14} />} Working with unions</span>
+    <div className="device">
+      <ProjectArt project="studynotion" completed={completed} />
+      <div className="device-panel">
+        <div className="device-controls">
+          <button className="device-key" type="button" aria-label="Undo last lesson" disabled={completed === 0} onClick={() => setCompleted(completed - 1)}>
+            <ArrowCounterClockwiseIcon size={17} />
+          </button>
+          <button className="device-action" type="button" onClick={() => setCompleted((completed + 1) % (lessons.length + 1))}>
+            <CheckIcon size={17} weight="bold" />{completed === lessons.length ? "Restart course" : "Finish lesson"}
+          </button>
+        </div>
+        <p role="status">{courseProgress(completed)}% complete · {completed === lessons.length ? "Course finished" : "Next · " + lessons[completed]}</p>
       </div>
     </div>
   );
 }
 
-function CartPreview({ active }: { active: boolean }) {
+function CartPreview() {
+  const [quantities, setQuantities] = useState([1, 1]);
+  const adjust = (index: number, delta: number) => setQuantities(quantities.map((q, i) => i === index ? q + delta : q));
+  const subtotal = cartTotal(quantities);
   return (
-    <div className="cart-preview">
-      <div className="preview-title-line"><strong>Your cart</strong><span className="preview-pill">{active ? 3 : 2} items</span></div>
-      <div className="preview-cart-item"><span><ShoppingBag size={16} /></span><strong>Canvas tote</strong><small>× {active ? 2 : 1}</small><b>{active ? "$48" : "$24"}</b></div>
-      <div className="preview-cart-item"><span><Package size={16} /></span><strong>Field notebook</strong><small>× 1</small><b>$12</b></div>
-      <div className="preview-total"><span>Subtotal</span><strong key={String(active)}>{active ? "$60" : "$36"}</strong></div>
+    <div className="device">
+      <ProjectArt project="ecomzy" quantities={quantities} />
+      <div className="device-panel">
+        <div className="device-controls">
+          {products.map(({ name }, i) => (
+            <div className="quantity" key={name}>
+              <button className="device-key" type="button" aria-label={"Remove one " + name} disabled={!quantities[i]} onClick={() => adjust(i, -1)}><MinusIcon /></button>
+              <span>{i === 0 ? "Tote" : name} × {quantities[i]}</span>
+              <button className="device-key" type="button" aria-label={"Add one " + name} disabled={quantities[i] >= 9} onClick={() => adjust(i, 1)}><PlusIcon /></button>
+            </div>
+          ))}
+        </div>
+        <p role="status">{subtotal === 0 ? "Cart empty · Add an item" : "Subtotal · $" + subtotal}</p>
+      </div>
     </div>
   );
 }
 
-function WeatherPreview({ active }: { active: boolean }) {
-  return (
-    <div className="weather-preview">
-      <div className="preview-title-line"><strong>{active ? "Bengaluru" : "Hyderabad"}</strong><span className="preview-pill">Sample forecast</span></div>
-      <div className="preview-temperature">{active ? <CloudSun size={25} /> : <Sun size={25} />} <span key={String(active)}>{active ? "24°" : "29°"}</span><small>{active ? "Partly cloudy" : "Mostly sunny"}</small></div>
-      <svg className="preview-weather-graph" viewBox="0 0 400 54" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 44H400M0 25H400M0 8H400" stroke="currentColor" opacity=".12" fill="none" />
-        <path key={String(active)} pathLength="1" d={active ? "M0 35C35 36 61 23 100 26S160 9 200 15 260 21 300 17 366 12 400 22" : "M0 38C35 37 56 28 100 29S163 9 200 10 258 15 300 20 358 31 400 33"} stroke="currentColor" strokeWidth="2" fill="none" />
-      </svg>
-    </div>
-  );
-}
+const previews = { podchamber: PodPreview, studynotion: StudyPreview, ecomzy: CartPreview };
 
-const previews = {
-  podchamber: PodPreview,
-  studynotion: StudyPreview,
-  ecomzy: CartPreview,
-  weather: WeatherPreview,
-};
-
-const icons: Record<ProjectId, ReactNode> = {
-  podchamber: <Waves size={15} />,
-  studynotion: <Layers size={15} />,
-  ecomzy: <ShoppingBag size={15} />,
-  weather: <Radio size={15} />,
-};
-
-export default function ProjectPreview({ id, active = false, decorative = false }: {
-  id: ProjectId; active?: boolean; decorative?: boolean;
-}) {
-  const meta = previewMeta[id];
+export default function ProjectPreview({ id }: { id: ProjectId }) {
   const Preview = previews[id];
   return (
-    <div className={"project-preview preview-" + id} aria-hidden={decorative || undefined} data-active={active}
-      style={{ "--preview-color": meta.color } as CSSProperties}>
-      <div className="preview-shell">
-        <div className="preview-chrome"><span>{icons[id]} {meta.name}</span><span>{meta.mode}</span></div>
-        <Preview active={active} />
-      </div>
+    <div className="instrument" role="group" aria-label="Interactive preview using sample data">
+      <div className="instrument-label"><HandTapIcon size={16} />Interactive sample</div>
+      <Preview />
     </div>
   );
 }

@@ -1,0 +1,212 @@
+/* The pivot stays on the rail while each pass turns on its own clip. */
+.experience-section { container: experience / inline-size; }
+.experience-section .section-header { margin-bottom: 24px; }
+.experience-actions, .badge-flip-all, .badge-shoulders, .badge-footer, .badge-footer span,
+.badge-footer button, .badge-ordinal, .badge-tools {
+  display: flex; align-items: center; gap: 8px;
+}
+.experience-actions { gap: 24px; }
+.badge-flip-all { min-height: 40px; font: var(--button-sm); }
+.badge-flip-all svg, .badge-footer svg:not(.badge-code) { transition: transform 500ms var(--curve); }
+[data-motion=high] .badge-flip-all:hover svg,
+[data-motion=high] .badge-front:hover .badge-footer span svg { transform: rotate(90deg); }
+.badge-selector, .role-comparison { display: none; }
+.badge-rack { position: relative; isolation: isolate; }
+.badge-rack::before {
+  content: ""; position: absolute; inset: 14px 0 auto; height: 8px; background: #232325;
+  border-radius: 9999px; box-shadow: inset 0 1px #68686b, inset 0 3px #39393a, inset 0 -2px #111113;
+}
+.badge-track {
+  display: flex; justify-content: space-around; position: relative;
+  padding: 20px 0 32px;
+}
+.experience-section [data-role=ai] { --stock: var(--accent); }
+.experience-section [data-role=mobile] { --stock: #c3abff; }
+.experience-section [data-role=web] { --stock: #ff9955; }
+.role-badge {
+  --angle: -3deg;
+  --drop: 88px;
+  container: pass / inline-size;
+  width: min(calc(100% / 3 - 64px), 21.5rem);
+  position: relative;
+}
+.role-badge[data-role=mobile] { --angle: 1.5deg; --drop: 104px; }
+.role-badge[data-role=web] { --angle: 3deg; }
+.badge-pivot, .badge-hanger { transform-origin: 50% 0; }
+.badge-hanger {
+  position: relative; padding-top: var(--drop); transform: rotate(var(--angle));
+  transition: transform 500ms var(--curve);
+}
+.badge-hanger[data-open=true] { transform: none; }
+.lanyard {
+  height: calc(var(--drop) + 36px); position: absolute; z-index: 2; left: 50%; top: -6px;
+  transform: translateX(-50%); filter: drop-shadow(1px 2px 1px #0005); pointer-events: none;
+}
+[data-motion=high] .experience-section.reveal:not(.pending) .badge-pivot { animation: settle 800ms var(--curve) backwards; }
+[data-motion=high] .experience-section .role-badge:nth-child(2) .badge-pivot { animation-delay: 80ms; }
+[data-motion=high] .experience-section .role-badge:nth-child(3) .badge-pivot { animation-delay: 160ms; }
+@keyframes settle {
+  from { transform: rotate(-6deg); }
+  40% { transform: rotate(2deg); }
+  75% { transform: rotate(-1deg); }
+  to { transform: rotate(0deg); }
+}
+
+.badge-sleeve {
+  position: relative; display: grid; grid-template-columns: minmax(0,1fr);
+  transform-style: preserve-3d; transition: transform 600ms var(--curve);
+  transform: perspective(1200px) rotateY(0deg);
+}
+.badge-hanger[data-open=true] .badge-sleeve { transform: perspective(1200px) rotateY(180deg); }
+.badge-face {
+  --print: #111114;
+  position: relative; grid-area: 1 / 1; backface-visibility: hidden;
+  display: flex; flex-direction: column; width: 100%; min-height: 27rem;
+  border: 1px solid #ffffff70; border-radius: 16px;
+  box-shadow: inset 0 2px 1px #fff6, inset 0 -2px 1px #0001, 0 1px #8a8a8a, 0 3px #444;
+  color: var(--print); text-align: left; padding-inline: 24px;
+}
+.badge-face[aria-hidden=true] { pointer-events: none; }
+.badge-front { background: var(--stock); }
+.badge-back { background: #f2efe6; transform: rotateY(180deg); }
+.badge-front:enabled:hover, .badge-footer button:enabled:hover { color: var(--print); }
+.badge-front:focus-visible { outline: 3px solid white; outline-offset: 6px; }
+.badge-footer button:focus-visible { outline-color: var(--print); }
+.badge-shoulders {
+  height: 56px; justify-content: space-between; font: var(--data);
+  text-transform: uppercase; letter-spacing: .055em;
+}
+.badge-shoulders img { width: 32px; height: 32px; border-radius: 8px; object-fit: contain; background: #171719; }
+.badge-ordinal::before {
+  content: ""; width: 24px; height: 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='12'%3E%3Cpath d='M2 -1v14' stroke='%23111114' stroke-width='3'/%3E%3C/svg%3E");
+  transform: skewX(-24deg);
+}
+.badge-print { display: block; width: calc(100% + 16px); margin: auto -8px; }
+.phone-confirm { transform-origin: center; transform-box: fill-box; }
+[data-motion=high] .badge-front:is(:hover,:focus-visible) .iris-pupil { animation: badge-look 950ms var(--curve); }
+[data-motion=high] .badge-front:is(:hover,:focus-visible) .phone-confirm { animation: badge-confirm 600ms var(--curve); }
+[data-motion=high] .badge-front:is(:hover,:focus-visible) .campus-windows { animation: badge-illuminate 600ms var(--curve); }
+@keyframes badge-look {
+  25% { transform: translate(-5px, 1px); }
+  65% { transform: translate(5px, -1px); }
+}
+@keyframes badge-confirm {
+  25% { transform: scale(.72); }
+  60% { transform: scale(1.16); }
+}
+@keyframes badge-illuminate { 40%, 65% { opacity: 1; } }
+.badge-caption { padding-block: 16px; }
+.badge-dates { display: block; font: var(--data); margin-bottom: 8px; }
+.badge-caption strong { display: block; font: var(--heading-4); line-height: 1.05; letter-spacing: -.055em; text-wrap: balance; }
+.badge-role { display: block; margin-top: 4px; font: var(--title-3); letter-spacing: -.02em; color: inherit; }
+.badge-footer {
+  position: relative; gap: 4px; justify-content: space-between; width: 100%;
+  min-height: 64px; margin-top: auto; font: var(--button-sm);
+}
+.badge-footer::before {
+  content: ""; position: absolute; top: 0; width: 100%; height: 1px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='1'%3E%3Cpath d='M0 .5h5' stroke='%23111114'/%3E%3C/svg%3E"); opacity: .6;
+}
+.badge-code { width: 40%; }
+.badge-back .badge-caption { padding-block: 8px 12px; }
+.badge-back h3 { font: var(--heading-6); letter-spacing: -.04em; line-height: 1.2; }
+.badge-back .badge-role { font: var(--title-4); }
+.badge-points { display: grid; gap: 8px; font: var(--body-6); }
+.badge-points li { position: relative; padding-left: 16px; }
+.badge-points li::before { content: ""; width: 6px; height: 6px; background: currentColor; position: absolute; left: 0; top: 7px; }
+.badge-tools { flex-wrap: wrap; gap: 4px; padding-block: 16px; font: var(--title-5); }
+.badge-tools li { padding: 4px 8px; border-radius: 4px; background: #1010100e; }
+.badge-footer button { min-height: 40px; font: var(--button-sm); gap: 4px; }
+.badge-back .badge-footer button:last-child { background: var(--stock); padding: 8px 12px; border-radius: 8px; }
+.badge-back .badge-footer button:last-child:hover { background: var(--print); color: white; }
+.badge-back .badge-footer button:first-child:hover { text-decoration: underline; }
+
+[data-motion=reduced] .badge-pivot, [data-motion=reduced] .badge-hanger,
+[data-motion=reduced] .badge-sleeve, [data-motion=reduced] .badge-back { transform: none !important; }
+[data-motion=reduced] .badge-face { transition: opacity 200ms var(--curve); }
+[data-motion=reduced] .badge-face[aria-hidden=true] { opacity: 0; }
+
+@container experience (max-width: 72rem) {
+  .role-badge { width: calc(100% / 3 - 40px); }
+  .badge-hanger { transform: rotate(calc(var(--angle) * .55)); }
+  .badge-pivot { transform: none !important; }
+}
+@container experience (max-width: 57rem) {
+  .experience-section .section-header { margin-bottom: 16px; }
+  .experience-actions .badge-flip-all { display: none; }
+  .badge-selector {
+    display: flex; width: min(100%, 24rem); margin: 0 auto 12px; border-radius: 9999px;
+    padding: 4px; border: 1px solid var(--line);
+  }
+  .badge-selector button {
+    flex: 1 0 auto; display: flex; gap: 4px; align-items: center; justify-content: center;
+    min-height: 40px; font: var(--button-sm); color: #ccc; border-radius: inherit;
+  }
+  .badge-selector button:hover { color: var(--ink); background: var(--surface); }
+  .badge-selector button[aria-pressed=true] { background: var(--control); color: var(--accent); }
+  .badge-rack[data-compare=true] { display: none; }
+  .badge-rack[data-compare=true] + .role-comparison {
+    display: block; width: min(100%, 28rem); margin-inline: auto; animation: trace-in 300ms var(--curve);
+  }
+  .role-comparison li + li { border-top: 1px solid var(--line); }
+  .role-comparison button {
+    width: 100%; display: grid; grid-template-columns: 20% 1fr auto; gap: 16px;
+    align-items: center; text-align: left; padding-block: 16px; color: var(--ink);
+  }
+  .role-comparison button:is(:hover,:focus-visible) strong { color: var(--stock); }
+  .role-thumb {
+    display: grid; justify-items: center; align-content: space-evenly; aspect-ratio: 3/4;
+    border-radius: 8px; color: #111; background: var(--stock); transform: rotate(-4deg);
+  }
+  .role-thumb::before { content: ""; width: 22%; height: 4px; border-radius: 4px; background: #111; }
+  .role-thumb .badge-print { width: 90%; margin: 0; }
+  .role-thumb .badge-code { width: 60%; }
+  .role-summary { display: grid; gap: 4px; font: var(--body-6); }
+  .role-summary strong { font: var(--heading-6); letter-spacing: -.035em; }
+  .role-summary .badge-dates { color: var(--stock); margin-bottom: 0; }
+  .role-summary span:last-child { color: var(--muted); }
+  .badge-rack { max-width: 25.25rem; margin-inline: auto; }
+  .badge-track {
+    --size: min(84cqi, 21.25rem);
+    gap: 16px; padding-inline: max(0px, (100% - var(--size)) / 2); justify-content: start;
+    overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; padding-bottom: 12px;
+  }
+  .role-badge[data-role] { flex: none; width: var(--size); --drop: 72px; scroll-snap-align: center; }
+  .badge-hanger { transform: none; }
+}
+@container experience (max-width: 23rem) {
+  .badge-selector button { font: var(--button-xsm); }
+  .role-comparison button { gap: 12px; }
+  .role-summary strong { font: var(--title-3); }
+  .experience-section .section-title { font: var(--heading-4); }
+  .experience-actions .button { font: var(--button-xsm); gap: 4px; }
+}
+@container experience (max-width: 19rem) {
+  .badge-selector button svg { display: none; }
+  .role-comparison button { gap: 8px; }
+}
+@media (max-height: 48rem) {
+  @container experience (min-width: 57.01rem) {
+    .experience-section .section-header { margin-bottom: 12px; }
+    .role-badge[data-role] { --drop: 64px; max-width: 19rem; }
+  }
+}
+@container pass (max-width: 20rem) {
+  .badge-face { min-height: 25rem; padding-inline: 16px; }
+  .badge-shoulders, .badge-footer { min-height: 52px; height: 52px; }
+  .badge-shoulders { letter-spacing: 0; }
+  .badge-caption strong { font: var(--heading-5); line-height: 1.05; }
+  .badge-role { font: var(--title-4); }
+  .badge-footer button { font: var(--button-xsm); }
+}
+@container pass (max-width: 17rem) {
+  .badge-shoulders { padding-top: 32px; height: 64px; }
+  .badge-shoulders img { width: 24px; height: 24px; }
+  .badge-footer span { font: var(--button-xsm); }
+  .badge-back .badge-footer button:last-child { padding-inline: 4px; }
+  .badge-back .badge-caption { padding-block: 4px 8px; }
+  .badge-tools { padding-block: 8px; }
+  .badge-points { gap: 4px; }
+}

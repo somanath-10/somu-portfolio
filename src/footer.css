@@ -1,0 +1,167 @@
+/* Links stay separate from the mechanical display so they are always within reach. */
+.site-footer {
+  container: footer / inline-size; border-top: 1px solid var(--line);
+  padding-block: 32px; color: var(--ink);
+}
+.footer-rail, .footer-links, .footer-links a, .footer-up, .board-action, .footer-credit, .footer-notices {
+  display: flex; align-items: center;
+}
+.footer-rail { justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.footer-links { gap: 32px; }
+.footer-links a, .footer-up { min-height: 44px; gap: 8px; font: var(--title-3); }
+.footer-links a svg:last-child { color: #949497; transition: transform 500ms var(--curve), color 300ms var(--curve); }
+.footer-links a:hover svg:last-child { color: var(--accent); }
+[data-motion=high] .footer-links a:hover svg:last-child { transform: translate(2px, -2px); }
+.footer-up { gap: 16px; font: var(--button-sm); }
+.up-key {
+  display: grid; place-items: center; width: 44px; height: 40px; margin-bottom: 4px;
+  border-radius: 12px; background: var(--accent); color: var(--base);
+  box-shadow: inset 1px 2px 1px #fff8, inset -1px -2px 2px #0002, 0 4px color-mix(in srgb, var(--accent), #000 42%);
+}
+.up-key svg { transition: transform 500ms var(--curve); }
+[data-motion=high] .footer-up:hover svg { transform: translateY(-3px); }
+.footer-up:active .up-key { box-shadow: inset 0 2px 2px #0003, 0 1px var(--accent); }
+
+/* The name and the tool icons share one bank of split flaps. */
+.footer-base {
+  display: grid; grid-template-columns: 1fr 1fr; align-items: end;
+  color: var(--muted); font: var(--caption-2);
+}
+.board-switch {
+  grid-area: 1 / 1 / 2 / -1; min-width: 0; display: grid; justify-items: center; gap: 24px;
+  pointer-events: none; color: var(--ink);
+}
+.board-switch:enabled:active { transform: none; }
+.board-switch:focus-visible { outline: none; }
+.board-switch:focus-visible .board-action { outline: 2px solid var(--accent); outline-offset: 4px; }
+.board-action {
+  gap: 8px; justify-content: center; pointer-events: auto;
+  min-width: 9rem; min-height: 44px; padding-inline: 16px; color: var(--ink);
+  border-radius: 9999px; border: 1px solid #414143; font: var(--button-sm);
+  transition: color 300ms var(--curve), background-color 300ms var(--curve);
+}
+.board-action svg { color: var(--accent); transition: transform 500ms var(--curve); }
+.board-switch:hover .board-action { background-color: var(--control); }
+.board-switch:active .board-action { background-color: var(--hover); }
+[data-motion=high] .board-switch:hover .board-action svg { transform: rotate(60deg); }
+
+.split-board {
+  --legend-cutout: #191a1b;
+  --gap: clamp(3px, .38cqi, 6px);
+  --round: clamp(4px, .52cqi, 8px);
+  --pin: clamp(2px, .32cqi, 4px);
+  display: block; position: relative; width: 100%; pointer-events: auto; min-width: 0;
+  padding: clamp(8px, 1.25cqi, 16px) clamp(16px, 2.56cqi, 32px);
+  border-radius: 16px; background-color: #191a1c; border: 1px solid #424348;
+  box-shadow: inset 0 2px 1px #ffffff1a, inset 0 -3px 1px #0008, 0 3px #161619, 0 4px #303034;
+}
+.split-board::before, .split-board::after {
+  content: ""; position: absolute; top: 50%; transform: translate(-50%, -50%);
+  height: 8px; width: 8px; border-radius: 50%;
+  box-shadow: inset 0 1px 1px #ffffff40, 0 1px 1px #000, 0 0 0 2px #111;
+  background: #47474b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M2 6 6 2' stroke='%23151617' stroke-width='1.5'/%3E%3C/svg%3E") center;
+}
+.split-board::before { left: 1.25%; }
+.split-board::after { left: 98.75%; }
+.flap-row {
+  display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: var(--gap);
+  border-radius: var(--round); background: #070709; box-shadow: 0 0 0 4px #070709, 0 2px 1px 4px #ffffff1a;
+}
+.flap {
+  display: block; position: relative; aspect-ratio: 2 / 3; perspective: 420px;
+  color: #f6f4eb; user-select: none; pointer-events: none;
+}
+.flap-leaf, .flap-half { position: absolute; inset: 0 0 auto; height: 50%; }
+.flap-half {
+  display: block; overflow: hidden; backface-visibility: hidden;
+  border-radius: var(--round) var(--round) 2px 2px; background-color: #333438;
+  box-shadow: inset 0 1px 0 #ffffff29, inset 0 -4px 4px #0002;
+}
+.flap-bottom {
+  inset: auto 0 0; border-radius: 2px 2px var(--round) var(--round); background-color: #28292c;
+  box-shadow: inset 0 -2px 1px #0005, inset 0 3px 3px #0003;
+}
+.flap-half > span { display: grid; position: absolute; inset: 0 0 auto; height: 200%; place-items: center; }
+.flap-bottom > span { inset: auto 0 0; }
+.flap-type { width: 76%; height: 80%; }
+.flap-plane { width: 74%; height: auto; color: var(--accent); }
+.flap .skill-mark { width: 70%; color: var(--mark); }
+.flap-leaf {
+  transform-origin: center bottom; transform-style: preserve-3d; transform: rotateX(0);
+  transition: transform 500ms var(--curve) var(--delay);
+}
+.flap-leaf .flap-half { height: 100%; }
+.flap-leaf .flap-bottom { transform: rotateX(180deg); }
+.split-board:not([data-face=name]) .flap-leaf { transform: rotateX(-180deg); }
+.flap-axle {
+  position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%);
+  height: clamp(1px, .2cqi, 3px); background: #09090a;
+  box-shadow: 0 1px #ffffff24, 0 -1px #0003;
+}
+.flap-axle::before, .flap-axle::after {
+  content: ""; position: absolute; top: 50%; transform: translateY(-50%);
+  width: var(--pin); height: calc(3 * var(--pin)); border-radius: 2px;
+  background: #141519; box-shadow: inset 0 1px #666, 0 0 0 1px #070708;
+}
+.flap-axle::before { left: 0; }
+.flap-axle::after { right: 0; }
+
+@media (hover: hover) {
+  .split-board[data-face=stack] .flap[data-tool] { pointer-events: auto; }
+  .split-board[data-face=stack] .flap[data-tool]:hover { z-index: 1; }
+  .split-board[data-face=stack] .flap[data-tool]::after {
+    content: attr(data-tool); pointer-events: none; position: absolute;
+    bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+    width: max-content; padding: 4px 8px; background: var(--mark); color: var(--base);
+    border-radius: 4px; box-shadow: 0 2px 8px #0008; font: var(--button-xsm);
+    opacity: 0; transition: opacity 200ms var(--curve);
+  }
+  .split-board[data-face=stack] .flap[data-tool]:hover::after { opacity: 1; }
+}
+
+.footer-credit, .footer-notices { grid-row: 1; position: relative; min-height: 44px; }
+.footer-credit { grid-column: 1; justify-self: start; gap: 8px; }
+.footer-credit .monogram { width: 40px; height: 40px; }
+.footer-notices { grid-column: 2; justify-self: end; gap: 24px; }
+.footer-notices button { min-height: 44px; }
+
+@container footer (max-width: 46rem) {
+  .footer-links { gap: 24px; }
+  .footer-links a { font: var(--title-4); }
+  .footer-links a svg:last-child { display: none; }
+  .footer-base { grid-template-columns: auto auto; row-gap: 8px; }
+  .footer-credit, .footer-notices { grid-row: 2; }
+  .footer-notices { gap: 16px; }
+}
+@container footer (max-width: 39rem) {
+  .footer-rail { margin-bottom: 16px; }
+  .footer-links { gap: 16px; }
+  .footer-links a { gap: 4px; }
+  .footer-up span:first-child { display: none; }
+  .board-switch { gap: 16px; }
+  .split-board { padding: 12px; border-radius: 12px; }
+  .split-board::before, .split-board::after { display: none; }
+  .flap-row { grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 4px; }
+  .flap { grid-column: span 2; }
+  .flap:nth-child(9) { grid-column: 2 / span 2; }
+}
+@container footer (max-width: 29rem) {
+  .board-action { justify-self: end; min-width: 8rem; padding-inline: 12px; font: var(--button-xsm); }
+  .footer-credit { grid-area: 1 / 1 / 2 / -1; font: var(--caption-5); }
+  .footer-notices { grid-column: 1 / -1; justify-self: center; gap: 24px; font: var(--caption-5); }
+  .flap-row { gap: 3px; }
+}
+@container footer (max-width: 23rem) {
+  .footer-rail { gap: 8px; }
+  .footer-links { gap: 12px; }
+  .footer-links a { font: var(--title-5); }
+  .footer-links a svg:first-child { width: 16px; }
+  .footer-credit { gap: 4px; }
+  .footer-credit .monogram { width: 32px; }
+  .board-action { min-width: 0; padding-inline: 8px; gap: 4px; }
+}
+@container footer (max-width: 20rem) {
+  .footer-credit .monogram, .footer-links a svg:first-child { display: none; }
+  .footer-links { gap: 16px; }
+  .split-board { padding: 8px; }
+}

@@ -1,0 +1,216 @@
+/* Air mail */
+.contact-inner { container: contact / inline-size; border-top: 1px solid var(--line); }
+.contact-layout {
+  display: grid; align-items: center; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: clamp(32px, 5cqi, 64px);
+}
+.contact-intro { position: relative; }
+.contact-intro .availability { justify-content: flex-start; }
+.contact-intro .section-title { font: var(--heading-display-md); margin-block: 24px; letter-spacing: -.065em; }
+.contact-intro .text-link { margin-top: 16px; color: var(--accent); }
+.contact-intro .text-link:hover { color: var(--ink); }
+.mail-flight {
+  --plane-crease: color-mix(in srgb, currentColor 58%, black);
+  --plane-shadow: color-mix(in srgb, currentColor 30%, black);
+  width: 100%; margin-top: 24px; color: var(--accent); pointer-events: none; overflow: visible;
+}
+.flight-trail { opacity: .7; }
+.flight-plane { transform-origin: 77% 42%; transition: transform 500ms var(--curve); }
+[data-motion=high] .contact-inner.reveal:not(.pending) .flight-plane > g {
+  transform-origin: 77% 42%; animation: plane-arrive 800ms 150ms var(--curve) backwards;
+}
+@keyframes plane-arrive {
+  from { opacity: 0; transform: translate(-144px, 32px) rotate(16deg) scale(.75); }
+  70% { opacity: 1; transform: translate(-12px, -8px) rotate(-5deg); }
+}
+[data-motion=high] .contact-layout:has(#name:focus) .flight-plane { transform: translate(8px, -8px) rotate(-6deg); }
+[data-motion=high] .contact-layout:has(#email:focus) .flight-plane { transform: translate(20px, -12px) rotate(2deg); }
+[data-motion=high] .contact-layout:has(#message:focus) .flight-plane { transform: translate(32px, 4px) rotate(10deg); }
+[data-motion=high] .contact-layout:has(.letter-send:is(:hover, :focus-visible)) .flight-plane {
+  transform: translate(-12px, 8px) rotate(-8deg);
+}
+.contact-layout:has([data-state=sent]) .flight-plane { animation: mail-launch 1s var(--curve); }
+@keyframes mail-launch {
+  0% { transform: translate(-12px, 8px) rotate(-8deg); }
+  50% { transform: translate(204px, -112px) rotate(-12deg); opacity: 0; }
+  51% { transform: translate(-116px, 56px) rotate(12deg); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+
+/* The blue envelope remains behind the form until EmailJS accepts the message. */
+.contact-form {
+  --paper: #f6f3e9; --ink-blue: #1c328a; --print: #171923; --focus-ink: #2144bd;
+  container: letter / inline-size;
+  position: relative; isolation: isolate; min-width: 0; width: calc(100% - 32px);
+  margin: 24px auto; color: var(--print); color-scheme: light;
+}
+.mail-envelope {
+  position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 12px;
+  transform: rotate(-5deg); box-shadow: 0 3px #192f94; transition: transform 500ms var(--curve);
+}
+.postcard {
+  display: grid; min-width: 0; position: relative; gap: 8px; padding: 32px 40px 40px;
+  background: var(--paper); border-radius: 12px; isolation: isolate;
+  box-shadow: inset 0 1px #fff, 0 2px #ded8ca, 0 4px #ada99e, 0 12px 24px #0005;
+  transition: transform 500ms var(--curve), opacity 300ms var(--curve);
+}
+.postcard::before, .postcard::after { content: ""; pointer-events: none; position: absolute; z-index: -1; }
+.postcard::before {
+  inset: 0; border-radius: inherit; opacity: .085;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath d='M0 0H160V160H0Z' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.postcard::after {
+  inset: 8px 12px;
+  --stripe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='8'%3E%3Cpath fill='%23d54235' d='M0 8 6 0H22L16 8Z'/%3E%3Cpath fill='%233247a1' d='M28 8 34 0H50L44 8Z'/%3E%3C/svg%3E");
+  background: var(--stripe) top, var(--stripe) bottom; background-repeat: round no-repeat;
+}
+.letter-head, .letter-address, .letter-line, .letter-bottom, .letter-send, .airmail, .mail-error {
+  display: flex; align-items: center;
+}
+.letter-head, .letter-bottom { justify-content: space-between; gap: 16px; }
+.letter-address { gap: 16px; }
+.letter-label { font: var(--code); color: #454753; }
+.letter-address strong { font: var(--heading-5); letter-spacing: -.04em; line-height: 1.15; }
+.postage { display: flex; position: relative; flex: none; }
+.stamp-change {
+  width: 90px; position: relative; transform: rotate(7deg); border-radius: 4px;
+  filter: drop-shadow(0 1px 2px #20170548); color: var(--print);
+}
+[data-motion=high] .stamp-change:enabled:hover { transform: rotate(1deg) translateY(-4px); }
+.stamp-change:focus-visible, .letter-send:focus-visible { outline-color: var(--focus-ink); }
+.stamp-print { display: block; width: 100%; animation: stamp-press 500ms var(--curve); }
+.stamp-photo { filter: grayscale(1) contrast(1.15); }
+.stamp-swap {
+  position: absolute; bottom: -4px; right: -4px; border-radius: 50%; width: 28px; height: 28px;
+  display: grid; place-items: center; background: var(--print); color: white;
+}
+.stamp-change:enabled:hover .stamp-swap { color: var(--accent); }
+.stamp-swap svg { transition: transform 500ms var(--curve); }
+[data-motion=high] .stamp-change:hover .stamp-swap svg { transform: rotate(90deg); }
+.postmark {
+  position: absolute; width: 144px; top: 24%; right: 62%; pointer-events: none;
+  transform: rotate(-8deg); color: #1c2334; opacity: .75;
+}
+.postmark text { font: var(--data); letter-spacing: .13em; }
+@keyframes stamp-press { from { opacity: .4; transform: scale(1.12) rotate(-12deg); } }
+
+/* Ruled stationery. Keep the labels visible while the visitor writes. */
+.letter-line, .letter-message { min-width: 0; }
+.letter-line { gap: 16px; }
+.letter-line .letter-label { min-width: 6rem; }
+.postcard :is(input, textarea) {
+  background: transparent; min-width: 0; width: 100%; font: var(--body-3); color: #142c71;
+  caret-color: var(--focus-ink); border-radius: 0; scroll-margin-block: 96px;
+}
+.letter-line input {
+  min-height: 48px; padding: 8px 4px; border-bottom: 1px solid #858584;
+}
+.letter-message { position: relative; margin-top: 16px; }
+.letter-message textarea {
+  display: block; margin-top: 4px; padding: 0 4px; line-height: 32px; resize: vertical; min-height: 96px; max-height: 16rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='32'%3E%3Cpath d='M0 31.5H4' stroke='%23858584'/%3E%3C/svg%3E") local;
+}
+.postcard :is(input, textarea):focus {
+  outline: 2px solid var(--focus-ink); outline-offset: 2px; background-color: #ffffff80; border-radius: 4px;
+}
+.postcard [aria-invalid=true]:focus { outline-color: #a12b1e; }
+.letter-count {
+  position: absolute; right: 0; top: 4px; font: var(--data); color: #474855;
+  opacity: 0; transition: opacity 300ms var(--curve);
+}
+.letter-message:focus-within .letter-count { opacity: 1; }
+.letter-message:has([aria-invalid=true]) .letter-count { opacity: 0; }
+.form-trap { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+.mail-error { color: #9b271e; gap: 8px; margin-top: 8px; font: var(--body-5); }
+.mail-error svg { flex: none; }
+.letter-bottom { margin-top: 16px; }
+.airmail {
+  gap: 8px; padding: 4px 8px; border: 2px solid; color: var(--ink-blue); font-weight: 600;
+  border-radius: 4px; transform: rotate(-3deg);
+}
+.airmail::before, .airmail::after {
+  content: ""; height: 2px; width: 12px; background: currentColor;
+  box-shadow: 0 -4px, 0 4px;
+}
+.letter-send {
+  justify-content: center; min-height: 48px; gap: 12px; padding: 12px 24px;
+  border-radius: 12px; background: var(--print); color: white; font: var(--button-md);
+}
+.letter-send svg { flex: none; color: var(--accent); transition: transform 500ms var(--curve); }
+.letter-send:enabled:hover { color: var(--accent); background: #06070c; }
+[data-motion=high] .letter-send:enabled:hover svg { transform: translate(3px, -3px); }
+.letter-send:disabled { opacity: .85; }
+.contact-form[aria-busy=true] .letter-send svg { animation: mail-pending 700ms var(--curve) infinite alternate; }
+@keyframes mail-pending { from { opacity: .4; } to { opacity: 1; } }
+
+.contact-form[data-state=sent] .postcard { pointer-events: none; opacity: 0; }
+[data-motion=high] .contact-form[data-state=sent] .postcard { transform: translateY(8%) scale(.75); }
+.contact-form[data-state=sent] .mail-envelope { transform: none; }
+.mail-receipt:not(:empty) {
+  position: absolute; inset: calc(44% - 36px) 0 auto; color: white; display: grid; justify-items: center; gap: 16px;
+  animation: enter 500ms 150ms var(--curve) backwards;
+}
+.mail-seal { display: grid; place-items: center; padding: 12px; color: var(--print); background: var(--accent); border-radius: 50%; }
+.mail-receipt h3 { font: var(--heading-3); }
+.mail-receipt .button { color: var(--print); background: white; padding-inline: 16px; }
+.mail-receipt .button:enabled:hover { color: var(--base); background: var(--accent); }
+
+@container contact (max-width: 66rem) {
+  .contact-layout { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 32px; }
+  .contact-intro .section-title { font: var(--heading-display-sm); }
+}
+@container contact (max-width: 50rem) {
+  .contact-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; max-width: 36rem; margin: auto; }
+  .contact-intro .section-title { margin-block: 16px 8px; }
+  .contact-intro .text-link { margin: 0; }
+  .contact-prompt, .flight-trail, .mail-flight circle { display: none; }
+  .mail-flight { width: 64%; position: absolute; top: 12px; right: 0; margin: 0; }
+  .contact-form { margin-block: 12px; width: calc(100% - 24px); }
+  .mail-envelope { transform: rotate(-3deg); }
+}
+@container contact (max-width: 28rem) {
+  .contact-layout { gap: 16px; }
+  .contact-intro .section-title { font: var(--heading-1); }
+  .mail-flight { top: 24px; width: 60%; }
+  .contact-form { width: 100%; }
+  .mail-envelope { transform: rotate(-2deg); }
+}
+@container contact (max-width: 22rem) {
+  .contact-intro .section-title { font: var(--heading-2); }
+  .mail-flight { top: 16px; }
+}
+@container letter (max-width: 35rem) {
+  .postcard { padding: 32px; }
+  .letter-address { display: grid; gap: 4px; }
+  .letter-address strong { font: var(--heading-6); }
+  .stamp-change { width: 76px; height: 92px; }
+  .postmark { width: 112px; }
+}
+@container letter (max-width: 28rem) {
+  .postcard { padding: 24px; }
+  .letter-address { max-width: 9rem; }
+  .letter-address strong { line-height: 1.1; }
+  .stamp-change { width: 64px; height: 76px; }
+  .postmark { width: 96px; }
+  .letter-line { gap: 8px; }
+  .letter-line .letter-label { min-width: 5.5rem; }
+  .letter-message { margin-top: 8px; }
+  .letter-send { padding-inline: 16px; gap: 8px; }
+  .airmail::before, .airmail::after { display: none; }
+}
+@container letter (max-width: 22rem) {
+  .postcard { padding-inline: 16px; }
+  .letter-bottom { margin-top: 8px; }
+  .letter-label, .letter-count { font: var(--data); }
+  .letter-line .letter-label { min-width: 4.5rem; }
+  .letter-send { font: var(--button-sm); }
+  .postmark { width: 80px; }
+}
+@container letter (max-width: 19rem) {
+  .stamp-change { width: 56px; height: 68px; }
+  .postmark { width: 64px; }
+  .letter-address { max-width: 7rem; }
+  .letter-send { width: 100%; }
+  .airmail { display: none; }
+  .mail-receipt h3 { font: var(--heading-4); }
+}

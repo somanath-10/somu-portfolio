@@ -1,127 +1,67 @@
-
-import { useLayoutEffect, useRef, useState, type FocusEvent, type PointerEvent } from "react";
-import { ChevronLeft, ChevronRight, ScanLine } from "lucide-react";
+import { useRef, type KeyboardEvent } from "react";
+import { ArrowRightIcon } from "@phosphor-icons/react/ArrowRight";
+import { ArrowLeftIcon } from "@phosphor-icons/react/ArrowLeft";
+import { ArrowUpRightIcon } from "@phosphor-icons/react/ArrowUpRight";
+import { GithubLogoIcon } from "@phosphor-icons/react/GithubLogo";
 import { projects, type Project } from "../../data/portfolio";
-import { gsap, ScrollTrigger, scrollToY } from "../motion/engine";
+import { ProjectArt } from "../ui/ProjectArt";
 import ProjectPreview from "../ui/ProjectPreview";
 
-function spotlight(event: PointerEvent<HTMLElement>) {
-  if (event.pointerType === "touch") return;
-  const style = event.currentTarget.style;
-  const rect = event.currentTarget.getBoundingClientRect();
-  const x = (event.clientX - rect.left) / rect.width;
-  const y = (event.clientY - rect.top) / rect.height;
-  style.setProperty("--light-x", x * 100 + "%");
-  style.setProperty("--light-y", y * 100 + "%");
-  style.setProperty("--tilt-x", ((0.5 - y) * 5).toFixed(2) + "deg");
-  style.setProperty("--tilt-y", ((x - 0.5) * 6).toFixed(2) + "deg");
-}
+const number = (value: number) => String(value).padStart(2, "0");
 
-function WorkCard({ project, high, open }: { project: Project; high: boolean; open: (project: Project) => void }) {
-  const [previewActive, setPreviewActive] = useState(false);
-  return (
-    <article className="surface project-card" data-cursor="VIEW" onPointerMove={high ? spotlight : undefined}
-      onPointerEnter={(event) => { if (high && event.pointerType !== "touch") setPreviewActive(true); }}
-      onPointerLeave={(event) => {
-        setPreviewActive(false);
-        event.currentTarget.style.removeProperty("--tilt-x");
-        event.currentTarget.style.removeProperty("--tilt-y");
-      }}>
-      <div className="project-card-visual">
-        <ProjectPreview id={project.id} active={high && previewActive} decorative />
-        <div className="project-impact z-30"><strong>{project.metric.value}</strong><span>{project.metric.label}</span></div>
-      </div>
-      <div className="project-card-info">
-        <p className="project-kind">{project.kind} <span>·</span> {project.year}</p>
-        <h3>{project.name}</h3>
-        <p>{project.summary}</p>
-        <ul className="tags" aria-label={project.name + " technologies"}>{project.stack.map((tool) => <li key={tool}>{tool}</li>)}</ul>
-        <button type="button" className="case-trigger" aria-label={"Inspect case study: " + project.name} onClick={() => open(project)}>
-          <ScanLine size={16} /> Inspect case study
-        </button>
-      </div>
-    </article>
-  );
-}
-
-export default function Work({ high, onOpen }: { high: boolean; onOpen: (project: Project) => void }) {
-  const stage = useRef<HTMLDivElement>(null);
-  const windowRef = useRef<HTMLDivElement>(null);
-  const track = useRef<HTMLDivElement>(null);
-  const trigger = useRef<ScrollTrigger | null>(null);
-  const [progress, setProgress] = useState(0);
-
-  useLayoutEffect(() => {
-    const group = stage.current;
-    const viewport = windowRef.current;
-    const rail = track.current;
-    if (!high || !group || !viewport || !rail) return;
-    const media = gsap.matchMedia();
-    media.add("(min-width: 1020px) and (min-height: 690px) and (pointer: fine)", () => {
-      group.dataset.pinned = "true";
-      const travel = () => Math.max(0, rail.scrollWidth - viewport.clientWidth);
-      const animation = gsap.to(rail, {
-        x: () => -travel(),
-        ease: "none",
-        scrollTrigger: {
-          trigger: group,
-          start: "top 87px",
-          end: () => "+=" + Math.max(1, travel()),
-          pin: true,
-          scrub: 0.48,
-          invalidateOnRefresh: true,
-          onUpdate: ({ progress: next }) => setProgress(Math.round(next * 100)),
-          onRefresh: ({ progress: next }) => setProgress(Math.round(next * 100)),
-        },
-      });
-      trigger.current = animation.scrollTrigger ?? null;
-      return () => {
-        delete group.dataset.pinned;
-        trigger.current = null;
-        setProgress(0);
-      };
-    }, group);
-    return () => media.revert();
-  }, [high]);
-
-  const current = Math.round(progress / 100 * (projects.length - 1));
-  const seek = (ratio: number, immediate = false) => {
-    const controller = trigger.current;
-    if (!controller) return;
-    scrollToY(controller.start + (controller.end - controller.start) * Math.max(0, Math.min(1, ratio)), immediate);
-    if (immediate) controller.getTween()?.progress(1);
+export default function Work({ project, onSelect, onOpen }: {
+  project: Project; onSelect: (project: Project) => void; onOpen: (project: Project) => void;
+}) {
+  const index = projects.findIndex(item => item.id === project.id);
+  const tabs = useRef<HTMLDivElement>(null);
+  const select = (to: number, focus = false) => {
+    const next = (to + projects.length) % projects.length;
+    onSelect(projects[next]);
+    if (focus) tabs.current?.querySelectorAll("button")[next].focus({ preventScroll: true });
   };
-  const revealFocus = (event: FocusEvent<HTMLDivElement>) => {
-    if (!trigger.current || !event.target.matches(":focus-visible")) return;
-    const rail = track.current;
-    const viewport = windowRef.current;
-    const card = event.target.closest<HTMLElement>(".project-card");
-    if (!rail || !viewport || !card) return;
-    const view = viewport.getBoundingClientRect();
-    const focused = event.target.getBoundingClientRect();
-    if (focused.left >= view.left && focused.right <= view.right) return;
-    const total = rail.scrollWidth - viewport.clientWidth;
-    if (total > 0) seek(card.offsetLeft / total, true);
+  const keys = (event: KeyboardEvent) => {
+    const destinations: Record<string, number> = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: projects.length - 1 };
+    if (event.altKey || event.ctrlKey || event.metaKey || !Object.hasOwn(destinations, event.key)) return;
+    event.preventDefault();
+    select(destinations[event.key], true);
   };
 
   return (
-    <section className="work-section" id="work" tabIndex={-1} aria-labelledby="work-title">
-      <div className="work-stage container" ref={stage}>
-        <div className="section-header work-header">
-          <h2 className="section-title" id="work-title">Selected work<span>.</span></h2>
-          <div className="work-controls">
-            <span className="work-position">{String(current + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}</span>
-            <input type="range" min={0} max={100} value={progress} aria-label="Project showcase position" data-cursor="DRAG"
-              aria-valuetext={projects[current].name + ", " + (current + 1) + " of " + projects.length}
-              onChange={(event) => seek(Number(event.target.value) / 100, true)} />
-            <button className="icon-button" type="button" aria-label="Previous project" disabled={current === 0} onClick={() => seek((current - 1) / (projects.length - 1))}><ChevronLeft size={19} /></button>
-            <button className="icon-button" type="button" aria-label="Next project" disabled={current === projects.length - 1} onClick={() => seek((current + 1) / (projects.length - 1))}><ChevronRight size={19} /></button>
-          </div>
+    <section className="section container work-section" id="work" tabIndex={-1} aria-labelledby="work-title" data-project={project.id}>
+      <div className="section-header">
+        <h2 className="section-title" id="work-title">Selected work<span>.</span></h2>
+        <div className="work-pager">
+          <span aria-live="polite"><b>{number(index + 1)}</b> / {number(projects.length)}<span className="sr-only"> {project.name}</span></span>
+          <button type="button" aria-label="Previous project" onClick={() => select(index - 1)}><ArrowLeftIcon size={19} /></button>
+          <button type="button" aria-label="Next project" onClick={() => select(index + 1)}><ArrowRightIcon size={19} /></button>
         </div>
-        <div className="work-window" ref={windowRef} onFocusCapture={revealFocus}>
-          <div className="project-track" ref={track}>
-            {projects.map((project) => <WorkCard key={project.id} project={project} high={high} open={onOpen} />)}
+      </div>
+      <div className="project-index" ref={tabs} role="tablist" aria-label="Choose a project" onKeyDown={keys}>
+        {projects.map((item, i) => (
+          <button key={item.id} data-project={item.id} role="tab" id={"tab-" + item.id} type="button"
+            aria-selected={item.id === project.id} tabIndex={index === i ? 0 : -1} aria-controls="project-overview"
+            onClick={() => select(i)}>
+            <ProjectArt project={item.id} />
+            <span>{item.name}<small>{item.kind}</small></span>
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id="project-overview" aria-labelledby={"tab-" + project.id}>
+        <div key={project.id} className="work-display">
+          <div className="project-info">
+            <p className="work-kind micro">{project.kind} <span /> {project.year}</p>
+            <h3>{project.name}</h3>
+            <p className="project-summary">{project.summary}</p>
+            <ul className="tags" aria-label="Built with">{project.stack.map(tool => <li key={tool}>{tool}</li>)}</ul>
+            <div className="project-links">
+              <button type="button" className="button case-trigger" aria-haspopup="dialog" onClick={() => onOpen(project)}>
+                Case study <ArrowUpRightIcon size={18} weight="bold" />
+              </button>
+              <a href={project.repo} target="_blank" rel="noreferrer"><GithubLogoIcon size={19} />Source</a>
+              {project.demo && <a href={project.demo} target="_blank" rel="noreferrer">Live demo <ArrowUpRightIcon size={16} /></a>}
+            </div>
           </div>
+          <ProjectPreview id={project.id} />
         </div>
       </div>
     </section>

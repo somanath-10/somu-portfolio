@@ -1,0 +1,279 @@
+/* The profile opens like a two page folio. Only the pages scroll on short screens. */
+.dialog-profile {
+  --page-pad: 32px;
+  --paper: #f2efe6;
+  --print: #141414;
+  width: min(100% - 32px, 62rem);
+}
+.dialog-profile .dialog-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  background: var(--base);
+  box-shadow: 0 24px 80px #0009, inset 0 1px #ffffff16;
+  border-color: #ffffff38;
+}
+.dialog-profile .dialog-close { right: 16px; border-radius: 50%; }
+.profile-head, .profile-head p, .profile-share, .profile-actions, .profile-shortcuts, .profile-shortcuts > *,
+.profile-project-actions, .profile-project-actions > *, .profile-credit, .profile-pager, .profile-pager button {
+  display: flex; align-items: center; gap: 8px;
+}
+.profile-head {
+  justify-content: space-between; padding: 12px 64px 12px var(--page-pad);
+  box-shadow: inset 0 -1px var(--line);
+}
+.profile-head p { color: var(--ink); white-space: nowrap; }
+.profile-head p svg, .profile-share:enabled:hover { color: var(--accent); }
+.profile-share, .profile-url { height: 40px; padding: 8px 12px; border-radius: 8px; }
+.profile-share { color: #ddd; font: var(--button-sm); }
+.profile-share:enabled:hover, .profile-url { background: var(--surface); }
+.profile-url { min-width: 0; width: min(100%, 20rem); font: var(--data); }
+.profile-body {
+  display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: 48px;
+  overflow: auto; overscroll-behavior: contain; padding: 24px var(--page-pad) 32px;
+  scrollbar-width: thin; scrollbar-color: #545454 transparent; scroll-padding-block: 12px;
+}
+.profile-actions { gap: 12px; padding: 16px var(--page-pad); box-shadow: inset 0 1px var(--line); }
+.profile-shortcuts { margin-right: auto; gap: 24px; }
+.profile-shortcuts > * { min-height: 40px; font: var(--button-sm); color: #ddd; }
+.profile-actions .button { padding-inline: 12px; }
+[data-motion=high] .profile-actions .button-secondary:hover svg { transform: translateX(4px); }
+[data-motion=high] .profile-actions .button-primary:hover svg:first-child { transform: rotate(-8deg); }
+[data-motion=high] .profile-actions .button-primary:hover svg:last-child { transform: translate(2px,-2px); }
+
+/* The portrait and fine line drawing are printed on the same die cut pass. */
+.pass-holder {
+  container-type: inline-size; perspective: 1000px; align-self: center; position: relative;
+  animation: file-in 600ms var(--curve) backwards;
+}
+@keyframes file-in {
+  from { opacity: 0; transform: translateY(24px) rotate(-4deg); }
+}
+.profile-pass {
+  color: var(--print); position: relative; overflow: hidden; background: var(--paper);
+  border-radius: 16px; box-shadow: 0 2px #b4b1a7, 0 4px #3e3e3b, 0 12px 32px #0007;
+}
+.pass-print { aspect-ratio: 1.1; background: var(--accent); position: relative; isolation: isolate; overflow: hidden; }
+.pass-print img {
+  position: absolute; max-width: none; width: 138%; height: auto; left: -18%; top: 2%;
+  filter: grayscale(1) contrast(1.12);
+}
+.pass-engraving {
+  position: absolute; width: 100%; bottom: 0; opacity: .76;
+  transition: transform 700ms var(--curve);
+}
+[data-motion=high] .pass-holder:hover .pass-engraving { transform: scale(1.08) rotate(9deg); }
+.pass-slot {
+  position: absolute; width: 20%; height: 12px; top: 16px; left: 40%;
+  border-radius: 9999px; background: #000; box-shadow: inset 0 2px #0008, 0 1px #fff9;
+}
+.pass-print .monogram { color: inherit; position: absolute; left: 12px; top: 4px; margin: 0; width: 40px; height: 40px; }
+.pass-identity { padding: 16px 24px 24px; }
+.pass-identity h2 { font: var(--heading-4); letter-spacing: -.055em; }
+.pass-identity p { font: var(--body-3); color: #40403e; margin-top: 4px; }
+.pass-stub {
+  display: flex; align-items: center; justify-content: space-between; position: relative;
+  padding: 16px 24px; min-height: 64px;
+}
+.pass-stub::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 1px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 1' width='10' height='1'%3E%3Cpath d='M0 .5h6' stroke='%2387877e'/%3E%3C/svg%3E");
+}
+.pass-stub::after {
+  content: ""; position: absolute; top: -8px; left: -8px; width: 16px; height: 16px;
+  background: #000; box-shadow: 100cqw 0 #000; border-radius: 50%;
+}
+.pass-available, .pass-place { display: flex; align-items: center; gap: 8px; font: var(--body-4); }
+.pass-available::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%; background: #147340; box-shadow: 0 0 0 4px #1473401a;
+}
+.pass-stub .badge-code { width: 36%; }
+.pass-place { position: absolute; bottom: calc(100% + 24px); right: 24px; gap: 4px; font: var(--caption-4); }
+
+/* A compact index keeps all six examples visible at once. */
+.profile-pages { align-self: center; min-width: 0; }
+.profile-index h3 { font: var(--heading-5); letter-spacing: -.045em; }
+.profile-index small { display: block; font: var(--body-6); color: var(--muted); }
+.profile-index li { animation: enter 500ms var(--curve) backwards; }
+.profile-index li:nth-child(2) { animation-delay: 60ms; }
+.profile-index li:nth-child(3) { animation-delay: 120ms; }
+.profile-index button { width: 100%; text-align: left; border-radius: 8px; }
+.profile-roles { margin: 8px 0 24px; }
+.profile-roles li + li { box-shadow: 0 -1px var(--line); }
+.profile-roles button {
+  display: grid; grid-template-columns: auto 1fr auto auto; align-items: center;
+  padding: 12px 0; gap: 16px; min-height: 72px;
+}
+.profile-roles img, .profile-credit img { border-radius: 8px; object-fit: contain; background: var(--surface); }
+.profile-roles strong { display: block; font: var(--body-1); letter-spacing: -.02em; }
+.profile-dates { font: var(--data); color: #bdbdbd; }
+.profile-roles button > svg { color: #999; transition: transform 500ms var(--curve); }
+.profile-roles button:is(:hover,:focus-visible) > svg { color: var(--accent); }
+[data-motion=high] .profile-roles button:is(:hover,:focus-visible) > svg { transform: translateX(4px); }
+.profile-projects { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-top: 12px; }
+.profile-projects button {
+  background: var(--surface); position: relative; height: 100%; border-radius: 12px;
+  padding: 12px; box-shadow: inset 0 0 0 1px #ffffff12;
+}
+.profile-projects button:is(:hover,:focus-visible) { background: var(--control); color: var(--work-ink); }
+.profile-projects .project-art { width: 100%; height: 80px; margin: 0 auto 8px; transition: transform 500ms var(--curve); }
+.profile-projects strong { display: block; font: var(--body-1); letter-spacing: -.03em; }
+.profile-projects small { font: var(--caption-4); }
+.profile-projects button > svg:last-child { position: absolute; right: 12px; bottom: 32px; color: var(--work-ink); }
+[data-motion=high] .profile-projects button:is(:hover,:focus-visible) .project-art { transform: translateY(-4px) rotate(-5deg) scale(1.1); }
+[data-motion=high] .profile-projects li:nth-child(2) button:is(:hover,:focus-visible) .project-art { transform: translateY(-4px) rotate(5deg) scale(1.1); }
+[data-motion=high] .profile-projects button:is(:hover,:focus-visible) .spindle { animation: wind 800ms var(--curve); }
+
+/* Role and project pages share one set of controls. */
+.profile-pager { margin-bottom: 12px; }
+.profile-pager button:first-child { min-height: 40px; font: var(--button-sm); }
+.profile-pager > span { margin-left: auto; margin-right: 8px; color: var(--muted); font: var(--data); }
+.profile-pager .icon-button { border-radius: 50%; }
+.profile-detail {
+  --detail: var(--work-ink, var(--accent));
+  display: flex; flex-direction: column; gap: 12px; min-height: 26.5rem;
+  animation: enter 500ms var(--curve) backwards;
+}
+.profile-detail[data-entry=mobile] { --detail: #c3abff; }
+.profile-detail[data-entry=web] { --detail: #ff9955; }
+.profile-visual {
+  position: relative; background: var(--surface); border-radius: 12px;
+  color: var(--detail); flex: 1 0 8rem; overflow: hidden; margin-bottom: 4px;
+}
+.profile-visual::before {
+  content: ""; position: absolute; inset: 0; opacity: .2;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='8' cy='8' r='.9' fill='%23ddd'/%3E%3C/svg%3E") center;
+}
+.profile-visual > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.profile-visual .project-art { animation: file-in 500ms var(--curve) backwards; }
+.profile-visual .spindle { animation: wind 900ms var(--curve); }
+.blueprint-stage { animation: trace-in 600ms var(--curve) backwards; }
+@keyframes trace-in { from { opacity: 0; } to { opacity: 1; } }
+.profile-credit { gap: 12px; }
+.profile-credit p { color: var(--muted); font: var(--body-6); }
+.profile-credit p:first-child { color: var(--detail); font: var(--body-4); }
+.profile-detail h3 { font: var(--heading-4); letter-spacing: -.04em; }
+.profile-detail > p { color: #d2d2d2; font: var(--body-3); }
+.profile-skills { display: flex; gap: 4px; flex-wrap: wrap; }
+.profile-skills li { font: var(--data); color: #ddd; padding: 4px 8px; background: var(--surface); border-radius: 4px; }
+.profile-project-actions { gap: 24px; flex-wrap: wrap; }
+.profile-project-actions > * { min-height: 40px; font: var(--button-sm); }
+.profile-project-actions button { color: var(--detail); }
+.profile-project-actions button:enabled:hover { color: var(--ink); }
+.profile-project-actions button svg { transition: transform 500ms var(--curve); }
+[data-motion=high] .profile-project-actions button:hover svg { transform: translateX(4px); }
+
+@media (max-width: 62rem) {
+  .dialog-profile { --page-pad: 24px; }
+  .profile-body { grid-template-columns: 35% minmax(0, 1fr); gap: 24px; }
+  .pass-identity, .pass-stub { padding-inline: 16px; }
+  .pass-identity h2 { font: var(--heading-5); }
+  .pass-identity p { font: var(--body-6); }
+  .pass-place { right: 16px; }
+  .profile-roles button { gap: 12px; }
+  .profile-projects { gap: 8px; }
+  .profile-projects button { padding: 12px 8px; }
+  .profile-projects button > svg:last-child { display: none; }
+  .profile-projects strong { font: var(--body-4); }
+  .profile-shortcuts { gap: 16px; }
+}
+@media (max-width: 55rem) {
+  .profile-shortcuts span { display: none; }
+  .profile-shortcuts { gap: 4px; }
+  .profile-shortcuts > * { width: 40px; justify-content: center; }
+  .profile-projects small { display: none; }
+  .profile-projects button { text-align: center; }
+  .profile-projects .project-art { height: 64px; }
+  .pass-place { display: none; }
+  .profile-dates { display: none; }
+  .profile-roles button { grid-template-columns: auto 1fr auto; gap: 8px; }
+  .profile-detail h3 { font: var(--heading-5); }
+}
+@media (min-width: 48.001rem) and (max-height: 45rem) {
+  .profile-body { padding-block: 16px; }
+  .profile-head { padding-block: 8px; }
+  .dialog-profile .dialog-close { top: 8px; }
+  .profile-actions { padding-block: 12px; }
+  .profile-roles { margin-bottom: 16px; }
+  .profile-roles button { min-height: 64px; padding-block: 8px; }
+  .profile-detail { min-height: 24.5rem; }
+  .pass-print { aspect-ratio: 1.2; }
+}
+@media (max-width: 48rem) {
+  .dialog-profile { width: min(100% - 16px, 35rem); --page-pad: 16px; }
+  .dialog-profile .dialog-panel { border-radius: 16px; max-height: calc(100dvh - 16px); }
+  .dialog-profile .dialog-close { top: 8px; right: 8px; }
+  .profile-body { display: flex; flex-direction: column; gap: 16px; padding: 16px; }
+  .profile-body > * { width: 100%; flex: none; }
+  .profile-head { padding: 8px 56px 8px 16px; }
+  .profile-share { justify-content: center; }
+  .profile-pass { display: grid; grid-template-columns: 32% 1fr; border-radius: 12px; box-shadow: 0 2px #aaa89d; }
+  .pass-print { grid-row: span 2; height: 100%; aspect-ratio: auto; }
+  .pass-slot, .pass-print .monogram, .pass-stub .badge-code, .pass-stub::before, .pass-stub::after { display: none; }
+  .pass-print img { width: auto; height: 166%; top: -4%; left: 51%; transform: translateX(-50%); }
+  .pass-identity { padding: 12px 12px 4px; }
+  .pass-identity h2 { font: var(--heading-6); }
+  .pass-identity p { margin-top: 0; }
+  .pass-stub { padding: 4px 12px 12px; min-height: 0; }
+  .pass-available, .pass-place { font: var(--caption-4); }
+  .pass-place { display: flex; position: static; }
+  .profile-index h3 { font: var(--heading-6); }
+  .profile-roles { margin: 4px 0 16px; }
+  .profile-roles button { min-height: 64px; padding-block: 8px; gap: 12px; }
+  .profile-roles img { width: 32px; }
+  .profile-projects { margin-top: 8px; }
+  .profile-projects button { padding: 8px; }
+  .profile-projects .project-art { height: auto; max-height: 80px; }
+  .profile-detail { min-height: 0; gap: 8px; }
+  .profile-detail > p { font: var(--body-6); }
+  .profile-actions { padding: 12px var(--page-pad); gap: 8px; }
+  .profile-actions .button { font: var(--button-sm); min-height: 44px; }
+  .profile-visual { flex-basis: 6rem; }
+}
+@media (max-width: 32rem) {
+  .profile-head p { letter-spacing: .05em; }
+  .profile-share { width: 40px; padding: 0; }
+  .profile-share span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .profile-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .profile-shortcuts { grid-column: 1 / -1; margin: 0; justify-content: space-between; }
+  .profile-shortcuts > * { width: auto; gap: 4px; font: var(--button-xsm); }
+  .profile-shortcuts span { display: inline; }
+  .profile-shortcuts svg { width: 18px; }
+  .profile-actions .button { padding-inline: 8px; gap: 4px; }
+  .profile-actions .button svg:first-child { display: none; }
+  .profile-projects button { padding: 8px 4px; }
+  .profile-projects strong { font: var(--button-xsm); }
+  .profile-project-actions { gap: 4px 12px; }
+  .profile-project-actions > * { gap: 4px; }
+}
+@media (max-width: 24rem) {
+  .dialog-profile { --page-pad: 12px; }
+  .profile-body { padding: 12px; gap: 12px; }
+  .pass-identity, .pass-stub { padding-inline: 8px; }
+  .pass-place, .profile-actions .button svg, .profile-roles button > svg { display: none; }
+  .pass-identity p, .profile-index small { font: var(--caption-5); }
+  .profile-roles strong { font: var(--body-4); }
+  .profile-roles button { gap: 8px; grid-template-columns: auto 1fr; }
+  .profile-project-actions > * { font: var(--button-xsm); }
+  .profile-projects { gap: 4px; }
+}
+@media (max-width: 32rem) and (max-height: 41rem) {
+  .profile-body { gap: 8px; padding-block: 8px; }
+  .pass-identity { padding-block: 8px 0; }
+  .pass-stub { padding-block: 4px 8px; }
+  .profile-index h3 { font: var(--body-1); }
+  .profile-roles { margin: 0 0 8px; }
+  .profile-roles button { min-height: 48px; padding-block: 4px; }
+  .profile-projects { margin-top: 4px; }
+  .profile-projects button { padding-block: 4px; }
+  .profile-projects .project-art { height: 40px; margin-bottom: 4px; }
+  .profile-actions { padding-block: 8px; gap: 4px; }
+}
+@media (max-height: 33rem) {
+  .profile-head { padding-block: 8px; }
+  .dialog-profile .dialog-close { top: 8px; }
+  .profile-actions { padding-block: 8px; }
+  .profile-shortcuts span { display: none; }
+  .profile-shortcuts > * { width: 40px; }
+  .profile-actions .button { min-height: 40px; }
+}
