@@ -7,7 +7,7 @@ type Target =
   | { group: "Projects"; project: Project }
   | { group: "Skills"; skill: Skill }
   | { group: "Roles"; role: Position }
-  | { group: "Shortcuts"; shortcut: SectionId | "profile" | "resume" | "github" | "linkedin" | "theme" | "motion" };
+  | { group: "Shortcuts"; shortcut: SectionId | "profile" | "resume" | "github" | "linkedin" };
 
 export type Result = Target & {
   label: string;
@@ -30,7 +30,7 @@ const skillAliases: Record<string, string> = {
   "React Native": "mobile", "AWS S3": "amazon cloud storage", "AI agents": "artificial intelligence",
 };
 
-export function catalogue(high: boolean, system: boolean, cobalt: boolean): Result[] {
+export function catalogue(): Result[] {
   return [
     ...projects.map(project => ({
       group: "Projects" as const, project, label: project.name, detail: project.kind,
@@ -59,13 +59,6 @@ export function catalogue(high: boolean, system: boolean, cobalt: boolean): Resu
       description: "Browse my public repositories and read the code behind my projects.", keywords: "git repos" },
     { group: "Shortcuts", shortcut: "linkedin", label: "LinkedIn", detail: "Connect",
       description: "Visit my LinkedIn profile to connect with me.", keywords: "social contact" },
-    { group: "Shortcuts", shortcut: "theme", label: cobalt ? "Use lime accent" : "Use cobalt accent",
-      detail: "Appearance", description: "Switch the accent color across the portfolio.", keywords: "theme palette color colour lime blue cobalt" },
-    ...(system ? [] : [{
-      group: "Shortcuts" as const, shortcut: "motion" as const, label: high ? "Reduce motion" : "Enable motion",
-      detail: "Appearance", description: high ? "Keep the interface still as you browse." : "Bring back transitions and scroll effects.",
-      keywords: "animation effects accessibility preference",
-    }]),
   ];
 }
 

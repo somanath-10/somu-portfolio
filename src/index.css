@@ -68,7 +68,6 @@ strong, b { font-weight: 600; }
 body { margin: 0; }
 body:has(dialog[open]) { overflow: hidden; }
 .app { overflow: clip; }
-.app[data-theme="cobalt"] { --accent: #9abaff; }
 .container { width: min(calc(100% - 2 * var(--gutter)), 78rem); max-width: none; margin-inline: auto; }
 .section { padding-block: 80px; }
 .section-title { letter-spacing: -.055em; }

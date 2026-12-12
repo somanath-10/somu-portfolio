@@ -22,7 +22,7 @@ export function PaperFlight() {
   );
 }
 
-const designs = ["portrait", "knot", "monogram"] as const;
+const designs = ["portrait", "Möbius strip", "monogram"] as const;
 
 export function Postage() {
   const id = useId();
@@ -44,11 +44,11 @@ export function Postage() {
             <svg x="7" y="7" width="76" height="94" overflow="hidden">
               {design === "portrait" && <>
                 <rect width="76" height="94" fill="var(--accent)" />
-                <image className="stamp-photo" href={profile.portrait} x="-17" y="2" width="110" height="110" />
+                <image href={profile.portrait} x="-17" y="2" width="110" height="110" />
               </>}
-              {design === "knot" && <>
-                <rect width="76" height="94" fill="#ffa56b" />
-                <image href={import.meta.env.BASE_URL + "assets/obsidian-knot-mobile.webp"} x="-18" y="-9" width="112" height="112" />
+              {design === "Möbius strip" && <>
+                <rect width="76" height="94" fill="black" />
+                <image href={import.meta.env.BASE_URL + "assets/mobius.webp"} x="-34" y="9" width="144" height="76" />
               </>}
               {design === "monogram" && <>
                 <rect width="76" height="94" fill="#adc1ff" />

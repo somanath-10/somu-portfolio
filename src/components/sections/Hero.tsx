@@ -70,7 +70,7 @@ export default function Hero({ high, onProfile }: { high: boolean; onProfile: (p
       })
         .to(".hero-portrait", { yPercent: 3 }, 0)
         .to(".dial", { rotation: -24 }, 0)
-        .to(".sculpture-knot", { rotation: 86 }, 0);
+        .to(".mobius", { rotation: 82 }, 0);
     }, section);
     return () => context.revert();
   }, [high]);
@@ -96,7 +96,7 @@ export default function Hero({ high, onProfile }: { high: boolean; onProfile: (p
         </div>
         <div className="hero-art" data-ascii={ascii}>
           <Dial />
-          <div className="hero-visual" aria-hidden="true"><Sculpture enabled={high} /></div>
+          <Sculpture enabled={high} />
           <Portrait ascii={ascii} />
           {experience.map(position => (
             <button key={position.id} className={"role-pin pin-" + position.id} {...roleControls(position)}

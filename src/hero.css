@@ -30,7 +30,7 @@
 .hero-copy > * { animation: enter 700ms var(--curve) backwards; }
 .availability, .hero-location, .hero-links, .profile-links, .profile-links a, .ascii-toggle, .proof, .proof li, .proof ul { display: flex; align-items: center; }
 .availability { gap: 12px; color: var(--accent); }
-.availability span { width: 8px; height: 8px; background: currentColor; border-radius: 50%; box-shadow: 0 0 0 4px #c8ff0014; }
+.availability span { width: 8px; height: 8px; background: currentColor; border-radius: 50%; box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 8%, transparent); }
 .heading-display {
   width: fit-content;
   max-width: 680px;
@@ -42,7 +42,6 @@
   color: transparent;
 }
 .hero-copy h1 { animation-delay: 60ms; }
-[data-theme="cobalt"] .sculpture-poster { filter: hue-rotate(125deg); }
 .hero-copy h1 span { display: inline-block; width: .46em; height: .09em; background: var(--accent); margin-left: .095em; }
 .hero-role { font: var(--heading-4); font-weight: 500; color: var(--ink); letter-spacing: -.04em; }
 .hero-role span { color: var(--accent); }
@@ -66,23 +65,29 @@
   align-self: center;
   animation: enter 800ms 110ms var(--curve) backwards;
 }
-.dial, .hero-portrait, .hero-visual, .sculpture, .sculpture-knot, .sculpture-poster, .sculpture-mesh, .hero-portrait > * {
+.dial, .hero-portrait, .mobius, .hero-portrait > * {
   pointer-events: none; position: absolute; inset: 0; width: 100%; height: 100%;
 }
 .dial { color: #ddd; }
-.hero-visual { inset: -14%; width: 128%; height: 128%; mix-blend-mode: screen; }
-.sculpture-poster { transform: translate3d(var(--scene-x, 0), var(--scene-y, 0), 0); mask-image: radial-gradient(black 55%, transparent 72%); }
-.sculpture-mesh { color: var(--accent); opacity: .4; }
+.mobius { inset: -8.333%; width: 116.666%; height: 116.666%; opacity: .9; }
+.mobius canvas { width: 100%; height: 100%; }
+.mobius i {
+  position: absolute; top: 47.5%; left: 47.5%; width: 5%; height: 5%;
+  display: grid; place-items: center;
+}
+.mobius i::before {
+  content: ""; width: 14%; height: 14%; border-radius: 50%; background: white;
+  box-shadow: 0 0 4px 2px var(--accent), 0 0 12px 4px var(--accent);
+}
 .hero-portrait {
   width: 96%; height: 96%; inset: 7% 0 auto auto;
   mask-image: linear-gradient(black 72%, transparent 94%);
 }
-.hero-portrait img { filter: grayscale(1) contrast(1.09); }
 .hero-portrait canvas { color: var(--accent); opacity: 0; }
-.hero-portrait > *, .sculpture-poster, .sculpture-mesh { transition: opacity 500ms var(--curve); }
+.hero-portrait > *, .mobius { transition: opacity 500ms var(--curve); }
 [data-ascii="true"] .hero-portrait img { opacity: .12; }
-[data-ascii="true"] .sculpture-poster { opacity: .38; }
-[data-ascii="true"] .sculpture-mesh, [data-ascii="true"] .hero-portrait canvas { opacity: 1; }
+[data-ascii="true"] .mobius { opacity: .38; }
+[data-ascii="true"] .hero-portrait canvas { opacity: 1; }
 .ascii-toggle {
   position: absolute; right: 4%; bottom: 8%; gap: 8px;
   padding: 8px 12px; border-radius: 8px; border: 1px solid #ffffff38;
@@ -132,6 +137,7 @@
   .heading-display { margin: 16px auto; }
 
   .hero-art { width: min(112%, 32rem); margin-top: 24px; }
+  .mobius { inset: -4%; width: 108%; height: 108%; }
   .ascii-toggle { bottom: 6%; right: 6%; }
   .proof { display: grid; gap: 16px; }
   .proof ul { flex-wrap: wrap; gap: 16px 24px; justify-content: start; }
@@ -176,7 +182,7 @@
 .role-pin[data-lit=true] span svg { color: inherit; transform: rotate(90deg); }
 .pin-trace { width: 72%; position: absolute; left: 96%; top: 45%; color: var(--accent); pointer-events: none; overflow: visible; }
 .pin-trace path { opacity: .72; }
-[data-motion="high"] .hero-art:has([data-lit=true]) .sculpture-mesh { opacity: 1; }
+[data-motion="high"] .hero-art:has([data-lit=true]) .mobius { opacity: 1; }
 [data-motion="high"] .role-pin[data-lit=true] .pin-trace path { opacity: 1; stroke-width: 2; }
 .pin-trace circle:first-of-type { transform-box: fill-box; transform-origin: center; transition: transform 500ms var(--curve); }
 .role-pin[data-lit=true] circle:first-of-type { transform: scale(1.7); }

@@ -69,7 +69,6 @@
   border-radius: 8px; color: var(--accent); background: var(--surface);
 }
 .search-thumb .skill-mark { width: 24px; }
-.search-thumb .motion-dial { width: 36px; }
 .palette-help { padding: 12px 24px; gap: 24px; font: var(--caption-4); color: #bdbdbd; box-shadow: inset 0 1px var(--line); }
 .palette-help span { gap: 8px; }
 .palette-help span:last-child { margin-left: auto; }
@@ -119,9 +118,6 @@
 .search-object [data-project] { width: min(82cqw, 132cqh); }
 .search-object .spindle { animation: wind 900ms var(--curve); }
 .search-object .nav-miniature { width: 72cqh; height: 72cqh; }
-.search-object .motion-dial { width: 70cqh; }
-[data-motion=high] .search-object .motion-needle { animation: dial-check 900ms var(--curve); }
-@keyframes dial-check { from { transform: rotate(-112deg); } 48% { transform: rotate(98deg); } }
 .search-object .tool-key {
   --cap: #313131; --side: #272727; --lip: #181818;
   width: 75cqh; transform: rotate(-9deg);
@@ -135,13 +131,12 @@
 .search-object .search-symbol svg { width: 64%; height: 64%; }
 .search-object [data-symbol=linkedin] { background: #9abaff; }
 .search-object [data-symbol=resume], .search-object [data-symbol=github] { background: #f2efe6; }
-.search-object [data-symbol=theme] { background: #c3abff; }
 .search-pass, .search-badge {
   --stock: var(--accent); display: flex; flex-direction: column; align-items: center;
   background: var(--stock); color: #111; border-radius: 12px; box-shadow: 0 2px #aaa, 0 4px #333;
   transform: rotate(8deg); overflow: hidden; width: 60cqh; height: 80cqh;
 }
-.search-pass img { width: 132%; height: 82%; object-fit: cover; object-position: top; max-width: none; filter: grayscale(1); }
+.search-pass img { width: 132%; height: 82%; object-fit: cover; object-position: top; max-width: none; }
 .search-pass .badge-code { background: #f2efe6; width: 100%; height: 18%; padding-block: 4px; }
 .search-thumb .search-pass { width: 28px; height: 36px; border-radius: 4px; box-shadow: 0 1px #aaa; }
 .search-thumb .badge-code { padding-block: 0; }

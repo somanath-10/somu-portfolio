@@ -11,8 +11,8 @@ function portfolioPages() {
     },
     transformIndexHtml(html) {
       if (!siteUrl) return html;
-      const image = new URL("/assets/obsidian-knot.webp", siteUrl);
-      return html.replaceAll('content="/assets/obsidian-knot.webp"', 'content="' + image.href + '"');
+      const image = new URL("/assets/mobius.webp", siteUrl);
+      return html.replaceAll('content="/assets/mobius.webp"', 'content="' + image.href + '"');
     },
     generateBundle: {
       order: "post",

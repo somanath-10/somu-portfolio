@@ -11,14 +11,10 @@ import Modal from "./Modal";
 
 type Props = {
   high: boolean;
-  system: boolean;
-  cobalt: boolean;
   onClose: () => void;
   onNavigate: (section: SectionId, project?: Project) => void;
   onProfile: (role?: Position) => void;
   onSkill: (skill: Skill) => void;
-  onMotion: () => void;
-  onAccent: () => void;
 };
 
 function actionLabel(item: Result) {
@@ -27,7 +23,6 @@ function actionLabel(item: Result) {
   if (item.group === "Roles") return "View experience";
   switch (item.shortcut) {
     case "github": case "linkedin": case "resume": return "Open in new tab";
-    case "theme": case "motion": return "Apply setting";
     case "profile": return "Open recruiter view";
     default: return "Go to section";
   }
@@ -53,13 +48,13 @@ function Preview({ item, position, open }: { item: Result; position: number; ope
   );
 }
 
-export default function Palette({ high, system, cobalt, onClose, onNavigate, onProfile, onSkill, onMotion, onAccent }: Props) {
+export default function Palette({ high, onClose, onNavigate, onProfile, onSkill }: Props) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<SearchFilter>("All");
   const [selected, setSelected] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
-  const items = useMemo(() => catalogue(high, system, cobalt), [high, system, cobalt]);
+  const items = useMemo(catalogue, []);
   const matches = useMemo(() => search(items, query, filter), [items, query, filter]);
   const cursor = Math.min(selected, Math.max(0, matches.length - 1));
   const active = matches[cursor];
@@ -73,8 +68,6 @@ export default function Palette({ high, system, cobalt, onClose, onNavigate, onP
         const id = item.shortcut;
         switch (id) {
           case "profile": return onProfile();
-          case "theme": onAccent(); break;
-          case "motion": onMotion(); break;
           case "github": case "linkedin": case "resume":
             window.open(profile[id], "_blank", "noopener,noreferrer");
             break;

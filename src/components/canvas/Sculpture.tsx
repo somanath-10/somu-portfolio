@@ -1,129 +1,60 @@
-
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { gsap, scene } from "../motion/engine";
+import { edgePoint, paintRibbon } from "./mobius";
 
-const rings = 84;
-const segments = 7;
-const tau = Math.PI * 2;
-const samples = Array.from({ length: rings + 1 }, (_, i) => {
-  const t = i / rings * tau;
-  return { t, x: Math.cos(2 * t), y: Math.sin(2 * t), ridge: Math.cos(3 * t), depth: Math.sin(3 * t) };
-});
-const cross = Array.from({ length: segments }, (_, i) => [Math.cos(i / segments * tau), Math.sin(i / segments * tau)]);
+const lights = 6;
 
 export default function Sculpture({ enabled }: { enabled: boolean }) {
-  const frameRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const painted = useRef(false);
 
-  useEffect(() => {
-    const frame = frameRef.current;
-    const canvas = canvasRef.current;
-    if (!frame || !canvas || !enabled) return;
-    if (!window.matchMedia("(pointer: fine) and (min-width: 760px)").matches) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+  // The camera is fixed. Cache its projection and move only the six lights and
+  // the rotation layer while scrolling, even on high density phone screens.
+  useLayoutEffect(() => {
+    if (painted.current) return;
+    const ctx = canvas.current?.getContext("2d");
+    if (ctx) {
+      paintRibbon(ctx);
+      painted.current = true;
+    }
+  }, []);
 
-    let visible = true;
-    let px = 0, py = 0;
-    let accent = getComputedStyle(canvas).color;
-    const points = new Float32Array((rings + 1) * segments * 2);
-    const visibility = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
-    const resize = new ResizeObserver(() => {
-      const ratio = Math.min(1.4, window.devicePixelRatio);
-      canvas.width = Math.floor(frame.clientWidth * ratio);
-      canvas.height = Math.floor(frame.clientHeight * ratio);
-    });
-    visibility.observe(frame);
-    resize.observe(frame);
-    const palette = new MutationObserver(() => { accent = getComputedStyle(canvas).color; });
-    const app = frame.closest(".app");
-    if (app) palette.observe(app, { attributes: true, attributeFilter: ["data-theme"] });
-
-    const render = (time: number) => {
-      if (!visible || document.hidden) return;
-      const { width, height } = canvas;
-      if (!width || !height) return;
-      px += (scene.x - px) * 0.055;
-      py += (scene.y - py) * 0.055;
-      const scroll = Math.min(1, window.scrollY / window.innerHeight);
-      const angle = 0.12 * Math.sin(time * 0.52) + px * 0.28;
-      const pitch = 0.22 + py * 0.24;
-      const ca = Math.cos(angle), sa = Math.sin(angle), cp = Math.cos(pitch), sp = Math.sin(pitch);
-      const size = Math.min(width, height) * (0.19 + scroll * 0.017);
-      ctx.clearRect(0, 0, width, height);
-
-      for (let i = 0; i <= rings; i++) {
-        const { t, x, y, ridge, depth } = samples[i];
-        const breath = 0.045 * Math.sin(t * 7 + time * 1.55);
-        for (let j = 0; j < segments; j++) {
-          const [out, upward] = cross[j];
-          const r = 1.78 + 0.51 * ridge + (0.125 + breath) * out;
-          const worldX = r * x;
-          const worldY = r * y;
-          const worldZ = 0.55 * depth + (0.19 + breath) * upward;
-          const rx = worldX * ca - worldY * sa;
-          const ry = worldX * sa + worldY * ca;
-          const rz = ry * sp + worldZ * cp;
-          const scale = 5 / (5 + rz);
-          const k = (i * segments + j) * 2;
-          points[k] = width * 0.51 + px * 9 + rx * scale * size;
-          points[k + 1] = height * 0.49 + py * 8 + (ry * cp - worldZ * sp) * scale * size;
-        }
-      }
-
-      const trace = (i: number, j: number, first: boolean) => {
-        const k = (i * segments + j) * 2;
-        if (first) ctx.moveTo(points[k], points[k + 1]);
-        else ctx.lineTo(points[k], points[k + 1]);
-      };
-      ctx.strokeStyle = accent;
-      ctx.lineWidth = 0.63;
-      ctx.globalAlpha = 0.15;
-      ctx.beginPath();
-      for (let j = 0; j < segments; j++) {
-        for (let i = 0; i <= rings; i++) trace(i, j, i === 0);
-      }
-      for (let i = 0; i < rings; i += 4) {
-        for (let j = 0; j <= segments; j++) trace(i, j % segments, j === 0);
-      }
-      ctx.stroke();
-
-      ctx.globalAlpha = 0.65;
-      ctx.fillStyle = accent;
-      for (let i = 0; i < rings; i += 12) {
-        const k = (i * segments + 1) * 2;
-        ctx.fillRect(points[k] - 1.3, points[k + 1] - 1.3, 2.6, 2.6);
-      }
-
-      frame.style.setProperty("--scene-x", px * 13 + "px");
-      frame.style.setProperty("--scene-y", py * 12 + "px");
+  useLayoutEffect(() => {
+    const strip = frame.current;
+    if (!strip) return;
+    const markers = strip.querySelectorAll("i");
+    let position = -1;
+    let pointer = 0;
+    const update = () => {
+      const offset = enabled ? (scene.x + scene.y) * .006 : 0;
+      pointer += (offset - pointer) * .09;
+      const next = enabled ? pointer + .0028 * Number(gsap.getProperty(strip, "rotation")) : 0;
+      if (Math.abs(position - next) < .00002) return;
+      position = next;
+      markers.forEach((marker, i) => {
+        const { x, y } = edgePoint(i / lights + .042 + position);
+        // Each marker is 5% of the 840 unit projection.
+        marker.style.transform = `translate3d(${x / 42 * 100}%, ${y / 42 * 100}%, 0)`;
+      });
     };
-    gsap.ticker.add(render);
+    update();
+    if (!enabled) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) gsap.ticker.add(update);
+      else gsap.ticker.remove(update);
+    });
+    observer.observe(strip);
     return () => {
-      gsap.ticker.remove(render);
-      resize.disconnect();
-      visibility.disconnect();
-      palette.disconnect();
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      frame.style.removeProperty("--scene-x");
-      frame.style.removeProperty("--scene-y");
+      observer.disconnect();
+      gsap.ticker.remove(update);
     };
   }, [enabled]);
 
   return (
-    <div className="sculpture" ref={frameRef} aria-hidden="true">
-      <div className="sculpture-knot">
-        <img
-          className="sculpture-poster"
-          src={import.meta.env.BASE_URL + "assets/obsidian-knot.webp"}
-          srcSet={import.meta.env.BASE_URL + "assets/obsidian-knot-mobile.webp 640w, " + import.meta.env.BASE_URL + "assets/obsidian-knot.webp 1120w"}
-          sizes="(max-width: 816px) 125vw, 64vw"
-          alt=""
-          width="1120"
-          height="1120"
-        />
-        <canvas ref={canvasRef} className="sculpture-mesh" />
-      </div>
+    <div className="mobius" ref={frame} aria-hidden="true">
+      <canvas ref={canvas} width="1344" height="1344" />
+      {Array.from({ length: lights }, (_, i) => <i key={i} />)}
     </div>
   );
 }

@@ -79,7 +79,6 @@
 [data-motion=high] .stamp-change:enabled:hover { transform: rotate(1deg) translateY(-4px); }
 .stamp-change:focus-visible, .letter-send:focus-visible { outline-color: var(--focus-ink); }
 .stamp-print { display: block; width: 100%; animation: stamp-press 500ms var(--curve); }
-.stamp-photo { filter: grayscale(1) contrast(1.15); }
 .stamp-swap {
   position: absolute; bottom: -4px; right: -4px; border-radius: 50%; width: 28px; height: 28px;
   display: grid; place-items: center; background: var(--print); color: white;

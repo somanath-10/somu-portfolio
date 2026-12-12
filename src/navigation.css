@@ -83,64 +83,6 @@ html { scroll-padding-top: 112px; }
 .hud-tool, .menu-close { width: 40px; height: 44px; justify-content: center; border-radius: 12px; }
 .menu-close:hover { background: var(--control); }
 
-/* The dial doubles as the thumb of the motion switch. */
-.motion-toggle {
-  --track: 72px;
-  display: grid; place-items: center; flex: none; position: relative;
-  width: var(--track); height: 44px; border-radius: 9999px;
-}
-.motion-track {
-  width: var(--track); height: 40px; position: relative; border-radius: 9999px; background: var(--surface);
-  box-shadow: inset 0 0 0 1px #ffffff42, inset 0 3px 4px #000, 0 1px #454547, 0 3px #101010;
-}
-.motion-thumb {
-  position: absolute; left: 2px; top: 2px; width: 36px; height: 36px;
-  transition: transform 500ms var(--curve);
-}
-.motion-toggle[aria-checked=true] .motion-thumb { transform: translateX(calc(var(--track) - 40px)); }
-.motion-dial { width: 100%; height: auto; filter: drop-shadow(0 2px 2px #000c); }
-.motion-light { stroke: var(--accent); }
-.motion-needle {
-  color: #ff8856; transform-origin: 20px 21px; transform: rotate(calc(-24deg + var(--sweep, 0deg)));
-  transition: transform 500ms var(--curve);
-}
-.motion-trails, .motion-brake {
-  position: absolute; display: grid; place-items: center; width: 22px; height: 20px; top: 10px;
-  transition: opacity 300ms var(--curve);
-}
-.motion-trails { left: calc((var(--track) - 56px) / 2); color: var(--accent); filter: drop-shadow(0 0 4px #ffffff20); }
-.motion-brake { right: calc((var(--track) - 56px) / 2); color: var(--ink); }
-.motion-toggle[aria-checked=true] .motion-brake,
-.motion-toggle[aria-checked=false] .motion-trails { opacity: 0; }
-[data-motion=reduced] .motion-needle { transform: rotate(-112deg); color: var(--ink); }
-[data-motion=reduced] .motion-scale { filter: grayscale(1); opacity: .7; }
-[data-motion=reduced] .motion-light { stroke: #888; }
-.motion-toggle[aria-disabled=true] { cursor: help; }
-.motion-toggle:not([aria-disabled=true]):is(:hover,:focus-visible) .motion-track { background: var(--control); }
-[data-motion=high] .motion-toggle:is(:hover,:focus-visible) .motion-needle { transform: rotate(78deg); }
-[data-motion=high] .motion-toggle:is(:hover,:focus-visible) .motion-trails path { animation: streak 500ms var(--delay,0ms) var(--curve) backwards; }
-.motion-trails path:nth-child(2) { --delay: 60ms; }
-.motion-trails path:last-child { --delay: 120ms; }
-@keyframes streak {
-  from { opacity: 0; transform: translateX(-8px); }
-  to { opacity: 1; transform: none; }
-}
-.motion-tip {
-  position: absolute; top: calc(100% + 12px); pointer-events: none; opacity: 0;
-  display: grid; justify-items: center; gap: 8px; width: max-content; min-width: 10rem;
-  padding: 8px 12px 12px; border-radius: 12px; border: 1px solid var(--line);
-  background: var(--surface); box-shadow: 0 8px 24px #0008; color: var(--ink);
-  font: var(--caption-1); transition: opacity 300ms var(--curve), transform 500ms var(--curve);
-}
-.motion-arc { width: 9rem; color: #bbb; }
-.motion-ball { transform-origin: 72px 98px; transform: rotate(45deg); }
-.motion-toggle[aria-checked=false] .motion-ball { transform: rotate(-45deg); }
-[data-motion=high] .motion-tip { transform: translateY(-8px); }
-[data-motion=high] .motion-toggle:is(:hover,:focus-visible) .motion-ball {
-  animation: motion-path 900ms 240ms var(--curve) backwards;
-}
-@keyframes motion-path { from { transform: rotate(-45deg); } }
-
 .command-button { position: relative; }
 .search-key {
   display: grid; place-items: center; position: relative;
@@ -162,10 +104,9 @@ html { scroll-padding-top: 112px; }
 [data-motion=high] .command-button:is(:hover,:focus-visible) .search-key { transform: translateY(-2px) rotate(-8deg); }
 [data-motion=high] .command-button:active .search-key { transform: translateY(2px); }
 .command-button:is(:hover,:focus-visible) .search-key { color: var(--accent); }
-/* Only show one hint when the pointer and keyboard are on adjacent controls. */
-.hud-actions button:focus-visible :is(.motion-tip,.search-tip) { opacity: 1; transform: none; }
+.command-button:focus-visible .search-tip { opacity: 1; transform: none; }
 @media (hover: hover) {
-  .hud-actions:not(:has(:focus-visible)) button:hover :is(.motion-tip,.search-tip) {
+  .hud-actions:not(:has(:focus-visible)) .command-button:hover .search-tip {
     opacity: 1; transform: none; transition-delay: 200ms;
   }
 }
@@ -210,21 +151,15 @@ html { scroll-padding-top: 112px; }
 .mobile-menu .nav-miniature { width: 52px; height: 52px; }
 .mobile-menu .menu-arrow { margin-left: auto; color: #848486; }
 .mobile-menu [aria-current] .menu-arrow { color: inherit; transform: rotate(-45deg); }
-.mobile-menu .motion-toggle { width: 100%; grid-template-columns: 1fr auto; gap: 12px; border-radius: 8px; }
-.motion-label { width: 100%; display: flex; align-items: center; justify-content: space-between; font: var(--title-3); }
-.motion-label span { font: var(--caption-1); color: var(--muted); }
-.motion-toggle[aria-checked=true] .motion-label span { color: var(--accent); }
 .mobile-menu .recruiter-button { width: 100%; margin: 0; min-height: 48px; font: var(--button-md); }
 
-@media (max-width: 72rem) {
-  .motion-toggle { --track: 64px; }
+@media (max-width: 66rem) {
   .dock-track { width: 29rem; }
   .recruiter-button { margin-left: 0; padding-inline: 12px; }
 }
-@media (max-width: 66rem) {
-  .nav-bar { grid-template-columns: auto 1fr auto; gap: 8px; }
+@media (max-width: 61rem) {
+  .nav-bar { gap: 8px; }
   .brand-name { display: none; }
-  .nav-dock { justify-self: center; }
 }
 @media (max-width: 55rem) {
   html { scroll-padding-top: 96px; }
@@ -245,7 +180,6 @@ html { scroll-padding-top: 112px; }
   .hud-actions .hud-tool { width: 44px; }
 }
 @media (max-width: 44rem) {
-  .hud-actions .motion-toggle { display: none; }
   .menu-toggle { gap: 8px; margin-left: 4px; }
   .menu-current { min-width: 6.25rem; gap: 4px; font: var(--caption-4); }
   .menu-current .nav-miniature { width: 28px; height: 28px; }
@@ -256,11 +190,16 @@ html { scroll-padding-top: 112px; }
   .brand-dial .monogram { width: 40px; height: 40px; }
   .menu-toggle { min-height: 44px; }
 }
-@media (max-width: 29rem) {
+@media (max-width: 30rem) {
   .hud-actions .recruiter-button { font: var(--button-xsm); gap: 4px; padding-inline: 8px; }
   .hud-actions .recruiter-button span span { display: none; }
   .hud-actions .hud-tool { width: 40px; }
   .menu-toggle { margin-left: 0; padding-inline: 8px; }
+}
+@media (max-width: 28rem) {
+  .menu-toggle { gap: 4px; }
+  .menu-current { min-width: 5.5rem; }
+  .menu-current .nav-miniature { width: 24px; height: 24px; }
 }
 @media (max-width: 24rem) {
   .hud-actions .recruiter-button { width: 44px; }
@@ -269,16 +208,15 @@ html { scroll-padding-top: 112px; }
   .mobile-menu .nav-stop { font: var(--heading-5); }
   .mobile-menu .nav-miniature { width: 44px; height: 44px; }
 }
+@media (max-width: 21rem) {
+  .menu-current { min-width: 0; }
+  .menu-current span { display: none; }
+  .menu-current .nav-miniature { width: 28px; height: 28px; }
+}
 @media (max-width: 22rem) {
   .menu-panel { gap: 16px; }
   .menu-head { gap: 4px; }
-  .menu-current { min-width: 6rem; }
-  .menu-current .nav-miniature { width: 24px; height: 24px; }
   .menu-bars i { width: 16px; }
-}
-@media (max-width: 19rem) {
-  .menu-current { min-width: 0; }
-  .menu-current .nav-miniature { display: none; }
 }
 @media (max-height: 40rem) {
   .menu-panel { gap: 12px; padding-bottom: max(16px, env(safe-area-inset-bottom)); }

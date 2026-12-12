@@ -5,7 +5,7 @@ import { profileEntries, sections, projects, type Project, type Skill, type Prof
 import Reveals from "./components/motion/Reveals";
 import Questions from "./components/sections/Questions";
 import { Story, NotFound } from "./components/sections/Story";
-import { readPreference, savePreference, useSystemMotion } from "./components/motion/Effects";
+import { useSystemMotion } from "./components/motion/Effects";
 import ScrollEngine from "./components/motion/ScrollEngine";
 import { navigateTo, ScrollTrigger } from "./components/motion/engine";
 import Hero from "./components/sections/Hero";
@@ -35,25 +35,11 @@ function sharedProfile(): Overlay {
 }
 
 export default function App() {
-  const system = useSystemMotion();
-  const [manualReduced, setManualReduced] = useState(() => readPreference("portfolio-motion") === "reduced");
-  const [cobalt, setCobalt] = useState(() => readPreference("portfolio-accent") === "cobalt");
+  const high = !useSystemMotion();
   const [featured, setFeatured] = useState(projects[0]);
   const [overlay, setOverlay] = useState<Overlay>(sharedProfile);
   const pendingNavigation = useRef<SectionId | null>(null);
   const stack = useRef<StackControls>(null);
-  const high = !system && !manualReduced;
-  const toggleMotion = () => {
-    if (system) return;
-    const next = !manualReduced;
-    setManualReduced(next);
-    savePreference("portfolio-motion", next ? "reduced" : "high");
-  };
-  const toggleAccent = () => {
-    const next = !cobalt;
-    setCobalt(next);
-    savePreference("portfolio-accent", next ? "cobalt" : "lime");
-  };
   const close = () => {
     if (sharedProfile()) window.history.replaceState(window.history.state, "", "#home");
     setOverlay(null);
@@ -112,11 +98,11 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion={high ? "never" : "always"}>
-      <div className="app isolate" data-motion={high ? "high" : "reduced"} data-theme={cobalt ? "cobalt" : "lime"}>
+      <div className="app isolate" data-motion={high ? "high" : "reduced"}>
         <a className="skip-link" href="#main">Skip to content</a>
         <ScrollEngine high={high} />
         <Reveals high={high} />
-        <Hud high={high} system={system} toggleMotion={toggleMotion} openPalette={palette} openProfile={() => openProfile()} />
+        <Hud openPalette={palette} openProfile={() => openProfile()} />
         <main className="site-content relative z-20" id="main" tabIndex={-1}>
           <Hero high={high} onProfile={openProfile} />
           <Work project={featured} onSelect={setFeatured} onOpen={(project) => setOverlay({ type: "case", project })} />
@@ -129,8 +115,7 @@ export default function App() {
         </main>
         <Footer high={high} />
         <AnimatePresence mode="wait" onExitComplete={completeExit}>
-          {overlay?.type === "palette" && <Palette key="palette" high={high} system={system} cobalt={cobalt}
-            onClose={close} onMotion={toggleMotion} onAccent={toggleAccent}
+          {overlay?.type === "palette" && <Palette key="palette" high={high} onClose={close}
             onNavigate={visitSection} onProfile={openProfile} onSkill={skill => {
               stack.current?.select(skill);
               visitSection("stack");

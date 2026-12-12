@@ -56,7 +56,6 @@
 .pass-print { aspect-ratio: 1.1; background: var(--accent); position: relative; isolation: isolate; overflow: hidden; }
 .pass-print img {
   position: absolute; max-width: none; width: 138%; height: auto; left: -18%; top: 2%;
-  filter: grayscale(1) contrast(1.12);
 }
 .pass-engraving {
   position: absolute; width: 100%; bottom: 0; opacity: .76;

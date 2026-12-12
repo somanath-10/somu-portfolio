@@ -11,14 +11,6 @@ export function useSystemMotion() {
   return reduced;
 }
 
-export function readPreference(key: string) {
-  try { return localStorage.getItem(key); } catch { return null; }
-}
-
-export function savePreference(key: string, value: string) {
-  try { localStorage.setItem(key, value); } catch { /* Storage is optional. */ }
-}
-
 export function Monogram() {
   return (
     <svg className="monogram" viewBox="0 0 64 64" fill="none" aria-hidden="true">

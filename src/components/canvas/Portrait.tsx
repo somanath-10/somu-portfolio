@@ -38,12 +38,7 @@ export default function Portrait({ ascii }: { ascii: boolean }) {
   useEffect(() => {
     const image = photo.current, drawing = canvas.current;
     if (!ascii || !loaded || !image || !drawing) return;
-    const paint = () => drawType(image, drawing);
-    paint();
-    const theme = new MutationObserver(paint);
-    const app = drawing.closest(".app");
-    if (app) theme.observe(app, { attributes: true, attributeFilter: ["data-theme"] });
-    return () => theme.disconnect();
+    drawType(image, drawing);
   }, [ascii, loaded]);
 
   return (

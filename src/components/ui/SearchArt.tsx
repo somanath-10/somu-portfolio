@@ -2,8 +2,6 @@ import { memo } from "react";
 import { GithubLogoIcon } from "@phosphor-icons/react/GithubLogo";
 import { LinkedinLogoIcon } from "@phosphor-icons/react/LinkedinLogo";
 import { FileTextIcon } from "@phosphor-icons/react/FileText";
-import MotionDial from "./MotionDial";
-import { PaletteIcon } from "@phosphor-icons/react/Palette";
 import { profile } from "../../data/portfolio";
 import type { Result } from "../../data/search";
 import NavMiniature from "./NavMiniature";
@@ -11,7 +9,7 @@ import SkillMark from "./SkillMark";
 import { BadgeBarcode, BadgePrint } from "./BadgeArt";
 import { ProjectArt } from "./ProjectArt";
 
-const controlIcons = { resume: FileTextIcon, github: GithubLogoIcon, linkedin: LinkedinLogoIcon, theme: PaletteIcon };
+const controlIcons = { resume: FileTextIcon, github: GithubLogoIcon, linkedin: LinkedinLogoIcon };
 
 // Moving the selection should not redraw every miniature in the list.
 export const SearchArt = memo(function SearchArt({ item, small = false }: { item: Result; small?: boolean }) {
@@ -38,8 +36,7 @@ export const SearchArt = memo(function SearchArt({ item, small = false }: { item
   if (id === "profile") {
     return <span className="search-pass"><img alt="" src={profile.portrait} /><BadgeBarcode /></span>;
   }
-  if (id === "motion") return <MotionDial />;
-  if (id === "resume" || id === "github" || id === "linkedin" || id === "theme") {
+  if (id === "resume" || id === "github" || id === "linkedin") {
     const Icon = controlIcons[id];
     return <span className="search-symbol" data-symbol={id}><Icon size={24} /></span>;
   }
