@@ -1,40 +1,10 @@
-/** @type {import('tailwindcss').Config} */
-module.exports = {
-  content: ["./src/**/*.{js,jsx}"],
-  mode: "jit",
+
+export default {
+  content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
-      keyframes: {
-        Profile: {
-          '0%': { transform: "translateX(0px) translateY(0px) scale(1)"},
-          '25%': { transform: "translateX(10px) translateY(-8px) scale(1.025)"}, 
-          '50%': { transform: "translateX(4px) translateY(-3px) scale(1.05)"},
-          '75%': { transform: "translateX(-6px) translateY(10px) scale(1.025)"},  
-          '100%': { transform: "translateX(0px) translateY(0px) scale(1)"}, 
-        },
-      },
-      animation: {
-        Profile: 'Profile 10s ease-in infinite', 
-      },
-      colors: {
-        primary: "#050816",
-        secondary: "#aaa6c3",
-        tertiary: "#151030",
-        "black-100": "#100d25",
-        "black-200": "#090325",
-        "white-100": "#f3f3f3",
-      },
-      boxShadow: {
-        card: "0px 35px 120px -15px #211e35",
-      },
-      screens: {
-        xs: "450px",
-      },
-      backgroundImage: (theme) => ({
-        "custom-gradient":
-          "linear-gradient(to bottom,#27272a, #334155, #1e293b, #0f172a, #000000)",
-      }),
-    },
-  },
-  plugins: [],
+      colors: { void: "#050507", graphite: "#0D0F14", frost: "#F5F7FA" },
+      zIndex: { 0: 0, 10: 10, 20: 20, 30: 30, 50: 50 }
+    }
+  }
 };
