@@ -14,13 +14,14 @@ import StackTerminal from "./components/ui/StackTerminal";
 import Stack, { type StackControls } from "./components/sections/Stack";
 import Experience from "./components/sections/Experience";
 import Contact from "./components/sections/Contact";
-import Footer from "./components/sections/Footer";
+import Footer, { FooterNotice, type Notice } from "./components/sections/Footer";
 import Hud from "./components/ui/Hud";
 import Palette from "./components/ui/Palette";
 import CaseStudy from "./components/ui/CaseStudy";
 import RecruiterView from "./components/ui/RecruiterView";
 
 type Overlay =
+  | { type: "notice"; title: Notice }
   | { type: "palette" }
   | { type: "terminal"; skill: Skill }
   | { type: "case"; project: Project; tool?: string }
@@ -113,8 +114,9 @@ export default function App() {
           <Questions onProfile={openProfile} />
           <Contact />
         </main>
-        <Footer high={high} />
+        <Footer high={high} onNotice={title => setOverlay({ type: "notice", title })} />
         <AnimatePresence mode="wait" onExitComplete={completeExit}>
+          {overlay?.type === "notice" && <FooterNotice key="notice" title={overlay.title} high={high} onClose={close} />}
           {overlay?.type === "palette" && <Palette key="palette" high={high} onClose={close}
             onNavigate={visitSection} onProfile={openProfile} onSkill={skill => {
               stack.current?.select(skill);

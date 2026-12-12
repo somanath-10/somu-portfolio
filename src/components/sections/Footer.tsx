@@ -1,5 +1,3 @@
-import { useState } from "react";
-import { AnimatePresence } from "motion/react";
 import { ArrowUpIcon } from "@phosphor-icons/react/ArrowUp";
 import { ArrowUpRightIcon } from "@phosphor-icons/react/ArrowUpRight";
 import { FileTextIcon } from "@phosphor-icons/react/FileText";
@@ -20,7 +18,7 @@ const links = [
 const notices = {
   "Privacy policy": [
     "When you send a message, EmailJS processes your name, email address and message so I can receive and reply to your inquiry.",
-    "This site saves motion and color preferences in your browser. You can clear them in your browser settings. External links open sites with their own privacy policies.",
+    "External links open sites with their own privacy policies.",
   ],
   "Terms of use": [
     "Project previews use sample data. Live demos and repositories open on other sites and may have their own terms.",
@@ -28,9 +26,20 @@ const notices = {
   ],
 };
 
-export default function Footer({ high }: { high: boolean }) {
-  const [notice, setNotice] = useState<keyof typeof notices | null>(null);
+export type Notice = keyof typeof notices;
 
+export function FooterNotice({ title, high, onClose }: { title: Notice; high: boolean; onClose: () => void }) {
+  return (
+    <Modal label="notice-title" high={high} kind="info" onClose={onClose}>
+      <div className="notice">
+        <h2 id="notice-title" className="heading-4" data-autofocus tabIndex={-1}>{title}</h2>
+        {notices[title].map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+      </div>
+    </Modal>
+  );
+}
+
+export default function Footer({ high, onNotice }: { high: boolean; onNotice: (title: Notice) => void }) {
   return (
     <footer className="container site-footer" id="footer">
       <div className="footer-rail">
@@ -55,18 +64,10 @@ export default function Footer({ high }: { high: boolean }) {
         <div className="footer-credit"><Monogram />© {new Date().getFullYear()} {profile.name}</div>
         <div className="footer-notices">
           {(["Privacy policy", "Terms of use"] as const).map(title => (
-            <button key={title} type="button" aria-haspopup="dialog" onClick={() => setNotice(title)}>{title}</button>
+            <button key={title} type="button" aria-haspopup="dialog" onClick={() => onNotice(title)}>{title}</button>
           ))}
         </div>
       </div>
-      <AnimatePresence>
-        {notice && <Modal label="notice-title" high={high} kind="info" onClose={() => setNotice(null)}>
-          <div className="notice">
-            <h2 id="notice-title" className="heading-4" data-autofocus tabIndex={-1}>{notice}</h2>
-            {notices[notice].map(paragraph => <p key={paragraph}>{paragraph}</p>)}
-          </div>
-        </Modal>}
-      </AnimatePresence>
     </footer>
   );
 }
